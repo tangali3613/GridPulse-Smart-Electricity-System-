@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridPulse – Smart Electricity Meter Monitoring & Approval System</title>
+<style>
+:root{--bg:#0b1020;--card:#141b34;--line:#26305a;--tx:#e8ecff;--mut:#8e98c8;--gold:#f5c04a;--ok:#3ddc97;--warn:#ffb020;--bad:#ff5d6c;--blue:#5aa9ff;--vio:#a78bfa}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#1d2a6b55,transparent),var(--bg);color:var(--tx)}
+header{text-align:center;padding:42px 16px 18px}
+h1{margin:0;font-size:clamp(26px,5vw,44px);background:linear-gradient(90deg,var(--gold),var(--blue),var(--vio));-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:8px}.bolt{display:inline-block;animation:p 1.4s infinite}@keyframes p{50%{transform:scale(1.25);filter:drop-shadow(0 0 8px var(--gold))}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1100px;margin:22px auto;padding:0 16px}
+.eng{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.eng:hover,.eng.on{transform:translateY(-6px);border-color:var(--c);box-shadow:0 10px 30px -10px var(--c)}
+.eng b{font-size:13px;color:var(--c);letter-spacing:2px}.eng h3{margin:6px 0}.eng p{color:var(--mut);font-size:13px;margin:0}
+main{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;animation:in .4s}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h2{margin:0 0 6px}h4{margin:14px 0 6px;color:var(--gold)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0e1430;color:var(--tx);padding:10px;width:100%}
+button{cursor:pointer;background:linear-gradient(90deg,#3558ff,#7a5cff);border:0;font-weight:600;margin-top:10px;transition:.2s}button:hover{filter:brightness(1.2)}button.s{background:#222c58;width:auto;padding:7px 12px;margin:4px 4px 0 0;font-size:12px}
+button.g{background:#14805a}button.r{background:#a8323f}
+.hint{margin-top:6px;padding:8px 10px;border-left:3px solid var(--vio);background:#1b2150;border-radius:6px;font-size:12px;color:#cfc6ff;min-height:34px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{padding:5px 10px;border-radius:20px;border:1px solid var(--line);font-size:12px;color:var(--mut);transition:.3s}.chip.on{background:var(--gold);color:#222;border-color:var(--gold);transform:scale(1.1);box-shadow:0 0 14px var(--gold)}
+.log{background:#080c1c;border-radius:10px;padding:10px;font:12px Consolas,monospace;max-height:190px;overflow:auto;color:#b9c3ff}.log div{padding:2px 0;animation:in .3s}
+.bars{display:flex;flex-direction:column;gap:10px}.m{background:#0e1430;border-radius:10px;padding:10px}
+.track{height:16px;background:#1b2350;border-radius:8px;position:relative;overflow:hidden}.fill{height:100%;border-radius:8px;transition:width .6s,background .3s}
+.tag{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}.NORMAL{background:#12452f;color:var(--ok)}.WARNING{background:#5a4210;color:var(--warn)}.EXCEEDED{background:#5a1a24;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}th{color:var(--gold)}
+.tank{height:26px;background:#1b2350;border-radius:13px;overflow:hidden}.tank i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--blue));transition:width .6s}
+.pill{display:inline-block;background:#222c58;border-radius:8px;padding:3px 8px;margin:2px;font-size:12px}
+pre{background:#080c1c;padding:12px;border-radius:10px;overflow:auto;font-size:12px;color:#c7d0ff}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.back{color:var(--mut);cursor:pointer;font-size:13px}
+</style></head><body>
+<header><h1><span class="bolt">⚡</span> GridPulse</h1>
+<div style="font-size:18px;margin-top:6px">Smart Electricity Meter Monitoring &amp; Approval System</div>
+<div class="sub">College campus power allocation · Staff → Admin → Grid Manager · 4 Engines (DSA · OS · DBMS · Web Tech)</div></header>
+<div class="grid" id="cards"></div>
+<main id="view"></main>
+
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ENG=[
+ {id:"e1",c:"#f5c04a",n:"ENGINE 1",t:"DSA – Anomaly Detection",d:"Window · running sum · limit · heap"},
+ {id:"e2",c:"#a78bfa",n:"ENGINE 2",t:"OS – Approval Engine",d:"FIFO · ticket lock · transaction · idempotency"},
+ {id:"e3",c:"#3ddc97",n:"ENGINE 3",t:"DBMS – Database",d:"7 tables · normalization · XAMPP"},
+ {id:"e4",c:"#5aa9ff",n:"ENGINE 4",t:"Web Technologies",d:"Roles · pages · REST API · live updates"},
+ {id:"t",c:"#ff7a90",n:"TESTING",t:"10 Test Cases",d:"Run them live"}];
+$("#cards").innerHTML=ENG.map(e=>`<div class="eng" id="c_${e.id}" style="--c:${e.c}" onclick="go('${e.id}')"><b>${e.n}</b><h3>${e.t}</h3><p>${e.d}</p></div>`).join("");
+
+/* ========== ENGINE 1 CORE (DSA) ========== */
+class MaxHeap{constructor(){this.a=[]}
+ push(x){const a=this.a;a.push(x);let i=a.length-1,sw=0;while(i>0){const p=(i-1)>>1;if(a[p].s>=a[i].s)break;[a[p],a[i]]=[a[i],a[p]];i=p;sw++}return sw}
+ pop(){const a=this.a;if(!a.length)return null;const t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let m=i,L=2*i+1,R=L+1;if(L<a.length&&a[L].s>a[m].s)m=L;if(R<a.length&&a[R].s>a[m].s)m=R;if(m==i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return t}
+ sorted(){const h=new MaxHeap();h.a=this.a.map(x=>x);const o=[];let x;while(x=h.pop())o.push(x);return o}}
+class Campus{
+ constructor(){this.N=5;this.allow=100;this.win={CSE:[380,390,386,384,390],ECE:[300,305,295,300,300],MECH:[350,345,355,350,350],CIVIL:[200,205,195,200,200]};
+  this.sum={};for(const d in this.win)this.sum[d]=this.win[d].reduce((a,b)=>a+b);this.heap=new MaxHeap();this.seen=new Set();this.id=0}
+ avg(d){return this.sum[d]/this.win[d].length}
+ submit(d,u,ts){const log=[];
+  if(!(d in this.win)){return{err:"Unknown department",log:["HASH MAP lookup → key not found → rejected"]}}
+  log.push(`HASH MAP: meter '${d}' found in O(1)`);
+  if(u===""||isNaN(u)||Number(u)<0)return{err:"Units must be a number ≥ 0",log:[...log,"VALIDATION: rejected"]};
+  u=Number(u);const key=d+"@"+ts;if(ts&&this.seen.has(key))return{err:"Duplicate timestamp",log:[...log,"HASH SET: duplicate timestamp → rejected"]};this.seen.add(key);
+  log.push("VALIDATION: reading is valid");
+  const a=this.avg(d),lim=a+this.allow;log.push(`RUNNING SUM: avg = Σx/N = ${this.sum[d]}/${this.win[d].length} = ${a.toFixed(1)} (O(1))`);
+  log.push(`UPPER BOUND: limit = avg + ${this.allow} = ${lim.toFixed(1)}`);
+  let st=u<=a?"NORMAL":u<=lim?"WARNING":"EXCEEDED";log.push(`THRESHOLD: ${u} vs avg ${a.toFixed(1)} / limit ${lim.toFixed(1)} → ${st}`);
+  let alert=null;
+  if(st!="NORMAL"){const s=(u-a)/this.allow;alert={id:++this.id,d,u,st,s};const sw=this.heap.push(alert);log.push(`MAX-HEAP: alert #${alert.id} pushed, ${sw} swap(s) · severity ${(s*100).toFixed(0)}% of allowance`)}
+  if(st=="EXCEEDED")log.push("BASELINE PROTECTION: exceeded reading NOT added to window → request more power (Engine 2)");
+  else{const old=this.win[d].shift();this.win[d].push(u);this.sum[d]+=u-old;log.push(`CIRCULAR WINDOW/QUEUE: removed oldest ${old}, added ${u}; Σx updated in O(1)`)}
+  return{st,a,lim,alert,log}}}
+let C1=new Campus();
+
+/* ========== ENGINE 2 CORE (OS) ========== */
+class Approver{
+ constructor(b=100){this.budget=b;this.cap=b;this.done=new Map();this.audit=[]}
+ decide(r){ // atomic: LOCK→READ→CHECK→DEDUCT→AUDIT→COMMIT
+  if(this.done.has(r.id))return"DUPLICATE (idempotent, no change)";
+  let res;if(r.kw>this.budget)res="REJECTED";else{this.budget-=r.kw;res="APPROVED"}
+  this.done.set(r.id,res);this.audit.push({id:r.id,d:r.d,kw:r.kw,res,left:this.budget});return res}
+ raceNoLock(a,b){const rd=this.budget;for(const r of[a,b]){if(r.kw<=rd){this.budget-=r.kw;this.audit.push({id:r.id,d:r.d,kw:r.kw,res:"APPROVED (NO LOCK)",left:this.budget})}}}}
+let E2=new Approver(),reqs=[],rid=100,busy=false;
+
+/* ========== VIEWS ========== */
+function go(id){document.querySelectorAll(".eng").forEach(x=>x.classList.remove("on"));$("#c_"+id).classList.add("on");$("#view").innerHTML=V[id]();if(INIT[id])INIT[id]();scrollTo({top:300,behavior:"smooth"})}
+const hint=(el,t)=>{el.onfocus=el.onmouseenter=()=>$("#hint").innerHTML=t};
+const V={
+e1:()=>`<div class="panel"><h2>⚡ Engine 1 – Data Structures &amp; Algorithms</h2>
+<p>Each department's allowed limit = <b>its average + 100 units</b> (CSE avg 386 → limit 486). Above average = <b>anomaly warning</b>; above limit = <b>EXCEEDED</b> → staff must request more power.</p>
+<div>${["Hash Map → meter lookup O(1)","Validation","Circular queue (sliding window)","Running sum Σx → average O(1)","Upper bound = avg + 100","Threshold classification","Indexed Max-Heap → alert priority O(log n)","Hash Set → duplicate timestamps"].map(x=>`<span class="pill">${x}</span>`).join("")}</div></div>
+<div class="two"><div class="panel"><h4>Send a reading (click any box to see its algorithm)</h4>
+<label>Department</label><select id="d">${Object.keys(C1.win).map(x=>`<option>${x}</option>`).join("")}</select>
+<label>Units consumed</label><input id="u" placeholder="e.g. 420">
+<label>Timestamp (optional, for duplicate check)</label><input id="ts" placeholder="e.g. 10:30">
+<div class="hint" id="hint">Click or hover an input to see which algorithm handles it.</div>
+<button onclick="send()">Send reading</button>
+<div><button class="s" onclick="q('CSE',350)">Normal</button><button class="s" onclick="q('CSE',420)">Warning (420)</button><button class="s" onclick="q('CSE',500)">Exceeded (500)</button><button class="s" onclick="q('CSE',-5)">Negative</button><button class="s" onclick="q('XYZ',100)">Unknown dept</button><button class="s" onclick="C1=new Campus();go('e1')">Reset</button></div>
+<h4>Algorithm log</h4><div class="log" id="log"></div></div>
+<div class="panel"><h4>Live department meters</h4><div class="bars" id="bars"></div>
+<h4>Alert queue (Max-Heap, most serious first)</h4><div id="alerts"></div></div></div>`,
+e2:()=>`<div class="panel"><h2>🧠 Engine 2 – Operating Systems (Approval Engine)</h2>
+<p>Staff request → Admin approves → Grid Manager provides. Many admins can approve at once, so the shared <b>power budget</b> must never be over-approved.</p>
+<div>${["FIFO queue (scheduling)","Ticket lock (mutual exclusion)","Critical section","Atomic transaction + rollback","Idempotency (request ID once)","Append-only audit"].map(x=>`<span class="pill">${x}</span>`).join("")}</div></div>
+<div class="two"><div class="panel"><h4>1 · Staff submits request</h4>
+<label>Department</label><select id="rd"><option>CSE</option><option>ECE</option><option>MECH</option><option>CIVIL</option></select>
+<label>Requested kW</label><input id="rk" placeholder="e.g. 40">
+<label>Justification</label><input id="rj" placeholder="e.g. Lab exam week">
+<div class="hint" id="hint">Click an input to see its validation algorithm.</div>
+<button onclick="submitReq()">Submit request</button>
+<h4>Experiments</h4><button class="s" onclick="race(true)">Race (lock ON)</button><button class="s" onclick="race(false)">Race (lock OFF)</button><button class="s" onclick="dbl()">Double click</button><button class="s" onclick="resetE2()">Reset</button>
+<h4>Power budget</h4><div class="tank"><i id="tank" style="width:100%"></i></div><div id="bud" style="margin-top:4px"></div></div>
+<div class="panel"><h4>2 · Admin box</h4><div id="adm"></div><h4>Kernel stages</h4><div class="chips" id="chips">${["ENQUEUE","TICKET","LOCK","BEGIN","READ","CHECK","DEDUCT","AUDIT","COMMIT","UNLOCK"].map(x=>`<span class="chip">${x}</span>`).join("")}</div>
+<div class="log" id="log"></div></div></div>
+<div class="panel"><h4>Audit log (append-only)</h4><table><tr><th>Req</th><th>Dept</th><th>kW</th><th>Result</th><th>Left</th></tr><tbody id="aud"></tbody></table></div>`,
+e3:()=>`<div class="panel"><h2>🗄️ Engine 3 – DBMS</h2><p>7 tables are used. Run the file <b>schema.sql</b> in phpMyAdmin (steps below).</p>
+<table><tr><th>#</th><th>Table</th><th>Primary key</th><th>Foreign keys</th><th>Purpose</th></tr>
+<tr><td>1</td><td>departments</td><td>dept_id</td><td>–</td><td>CSE, ECE, MECH, CIVIL</td></tr>
+<tr><td>2</td><td>users</td><td>user_id</td><td>dept_id</td><td>staff / admin / grid_manager</td></tr>
+<tr><td>3</td><td>meters</td><td>meter_id</td><td>dept_id</td><td>one meter per department</td></tr>
+<tr><td>4</td><td>readings</td><td>reading_id</td><td>meter_id</td><td>units + timestamp + status</td></tr>
+<tr><td>5</td><td>alerts</td><td>alert_id</td><td>reading_id</td><td>WARNING / EXCEEDED, severity</td></tr>
+<tr><td>6</td><td>power_requests</td><td>request_id</td><td>dept_id, user_id</td><td>kW, reason, status</td></tr>
+<tr><td>7</td><td>approvals</td><td>approval_id</td><td>request_id, admin_id</td><td>approve/reject audit</td></tr></table></div>
+<div class="panel"><h2>Normalization (step by step)</h2>
+<h4>UNF – one big table</h4><pre>Request(req_id, dept_name, dept_head, user_name, user_role, kw, reason, admin_name, decision, decision_time)
+Problem: dept_head repeats on every row; changing it needs many updates (anomalies).</pre>
+<h4>1NF – atomic values, no repeating groups</h4><pre>Every column holds one value; each row has a primary key (req_id). No lists like "CSE,ECE" in one cell.</pre>
+<h4>2NF – remove partial dependency</h4><pre>Key is single (req_id) but dept details depend only on dept → split:
+departments(dept_id PK, dept_name, dept_head)
+power_requests(request_id PK, dept_id FK, kw, reason, status)</pre>
+<h4>3NF – remove transitive dependency</h4><pre>user_role depends on user_id, not on request_id → split:
+users(user_id PK, name, role, dept_id FK)
+approvals(approval_id PK, request_id FK, admin_id FK, decision, decided_at)
+Now every non-key column depends on "the key, the whole key, nothing but the key".</pre>
+<h4>Result</h4><p>Tables are in <b>3NF</b>: no repeated data, no update/insert/delete anomalies.</p></div>
+<div class="panel"><h2>What to do in XAMPP (separate steps)</h2><ol>
+<li>Install XAMPP → open <b>XAMPP Control Panel</b> → Start <b>Apache</b> and <b>MySQL</b>.</li>
+<li>Browser: <b>http://localhost/phpmyadmin</b>.</li>
+<li>Click <b>Import</b> → choose <b>schema.sql</b> → Go. Database <b>gridpulse</b> with 7 tables + sample data is created.</li>
+<li>Open each table → <b>Structure</b> tab to show PK / FK to the guide; <b>Designer</b> tab shows the ER diagram.</li>
+<li>Run in the <b>SQL</b> tab to demo: <pre>SELECT d.dept_name, r.kw, r.status FROM power_requests r JOIN departments d USING(dept_id);
+START TRANSACTION; SELECT remaining_kw FROM campus_budget FOR UPDATE; UPDATE campus_budget SET remaining_kw=remaining_kw-40; COMMIT;</pre></li>
+<li>For Engine 2 on MySQL, the <code>FOR UPDATE</code> row lock above replaces the ticket lock in the critical section.</li></ol></div>`,
+e4:()=>`<div class="panel"><h2>🌐 Engine 4 – Web Technologies (what to do)</h2>
+<table><tr><th>Part</th><th>What to build / show</th></tr>
+<tr><td>Login &amp; roles</td><td>Staff, Admin, Grid Manager; each role sees only its own page (role-based access).</td></tr>
+<tr><td>Staff page</td><td>View department usage, average, limit; form "Request more power" (kW + justification, validated).</td></tr>
+<tr><td>Admin page</td><td>All departments' usage, anomaly alerts, pending requests with Approve / Reject (reason mandatory).</td></tr>
+<tr><td>Grid Manager page</td><td>List of approved requests; "Provide power" button closes the request.</td></tr>
+<tr><td>REST API</td><td>POST /readings · GET /usage · POST /requests · PUT /requests/{id}/approve · PUT /requests/{id}/provide</td></tr>
+<tr><td>Real-time</td><td>WebSocket (or Server-Sent Events) pushes new alerts and request status without refresh.</td></tr>
+<tr><td>Frontend</td><td>HTML + CSS + JavaScript, responsive layout, status always shows icon + text (not colour only).</td></tr>
+<tr><td>Backend glue</td><td>Calls Engine 1 (detect), Engine 2 (approve), Engine 3 (MySQL via XAMPP).</td></tr>
+<tr><td>Security</td><td>Input validation, hashed passwords, session/JWT, block SQL injection (prepared statements).</td></tr></table>
+<p>This portal is the front-end demo of Engines 1–3; Engine 4 connects them with the API above.</p></div>`,
+t:()=>`<div class="panel"><h2>🧪 10 Test Cases</h2><button onclick="runTests()">Run all tests</button>
+<table><tr><th>ID</th><th>Engine</th><th>Test</th><th>Expected</th><th>Result</th></tr><tbody id="tt"></tbody></table></div>`};
+
+/* ========== ENGINE 1 UI ========== */
+const INIT={
+e1(){
+ hint($("#d"),"HASH MAP: the department name is the key; the meter is found in O(1).");
+ hint($("#u"),"VALIDATION → RUNNING SUM average → UPPER BOUND (avg+100) → THRESHOLD check → MAX-HEAP if alert. Must be a number ≥ 0.");
+ hint($("#ts"),"HASH SET: (dept@time) stored; the same timestamp twice is rejected as duplicate.");
+ draw1()},
+e2(){
+ hint($("#rd"),"HASH MAP: department → request record. Only valid departments accepted.");
+ hint($("#rk"),"VALIDATION: number > 0 and ≤ campus capacity. Then FIFO QUEUE order decides who is processed first.");
+ hint($("#rj"),"VALIDATION: cannot be empty (audit needs a reason). Stored in the append-only audit log.");
+ draw2()},
+t(){$("#tt").innerHTML=TESTS.map(x=>`<tr><td>${x.id}</td><td>${x.e}</td><td>${x.n}</td><td>${x.x}</td><td id="r_${x.id}">–</td></tr>`).join("")}};
+function q(d,u){$("#d").value=d in C1.win?d:"CSE";$("#u").value=u;const sel=$("#d");if(!(d in C1.win)){show1(C1.submit(d,u))}else send()}
+function send(){show1(C1.submit($("#d").value,$("#u").value,$("#ts").value))}
+function show1(r){const L=$("#log");L.innerHTML=(r.err?[`<span class="fail">✖ ${r.err}</span>`]:[]).concat(r.log).map(x=>`<div>${x}</div>`).join("")
+ +(r.st?`<div>RESULT: <span class="tag ${r.st}">${r.st}</span></div>`:"");draw1()}
+function draw1(){$("#bars").innerHTML=Object.keys(C1.win).map(d=>{const a=C1.avg(d),l=a+C1.allow,last=C1.win[d][C1.win[d].length-1],st=last<=a?"NORMAL":last<=l?"WARNING":"NORMAL";
+ const max=l*1.1,w=Math.min(100,last/max*100),col=last>a?"var(--warn)":"var(--ok)";
+ return`<div class="m"><b>${d}</b> · avg ${a.toFixed(0)} · limit ${l.toFixed(0)} · window [${C1.win[d].join(", ")}]<div class="track"><div class="fill" style="width:${w}%;background:${col}"></div><div style="position:absolute;left:${a/max*100}%;top:0;bottom:0;width:2px;background:#fff"></div><div style="position:absolute;left:${l/max*100}%;top:0;bottom:0;width:2px;background:var(--bad)"></div></div></div>`}).join("");
+ $("#alerts").innerHTML=C1.heap.sorted().map(a=>`<div class="m" style="margin:4px 0">${a.st=="EXCEEDED"?"⛔":"⚠️"} #${a.id} ${a.d} used ${a.u} · <span class="tag ${a.st}">${a.st}</span> · severity ${(a.s*100).toFixed(0)}%</div>`).join("")||"<span class='sub'>No alerts</span>"}
+
+/* ========== ENGINE 2 UI ========== */
+function l2(t){const L=$("#log");L.innerHTML+=`<div>${t}</div>`;L.scrollTop=1e9}
+function draw2(){$("#tank").style.width=E2.budget/E2.cap*100+"%";$("#bud").innerHTML=`Remaining: <b>${E2.budget}</b> / ${E2.cap} kW`+(E2.budget<0?` <span class="fail">INVARIANT VIOLATED – over-approved!</span>`:` <span class="pass">✔ budget never negative</span>`);
+ $("#adm").innerHTML=reqs.filter(r=>r.s=="pending").map(r=>`<div class="m" style="margin:4px 0">${r.id} · ${r.d} · ${r.kw} kW · ${r.j}<br><button class="s g" onclick="approve('${r.id}')">Approve</button><button class="s r" onclick="reject('${r.id}')">Reject</button></div>`).join("")
+ +reqs.filter(r=>r.s=="approved").map(r=>`<div class="m" style="margin:4px 0">${r.id} approved · <button class="s" onclick="provide('${r.id}')">Grid manager: Provide power</button></div>`).join("")||"";
+ if(!$("#adm").innerHTML)$("#adm").innerHTML="<span class='sub'>No requests yet</span>";
+ $("#aud").innerHTML=E2.audit.map(a=>`<tr><td>${a.id}</td><td>${a.d}</td><td>${a.kw}</td><td>${a.res}</td><td>${a.left}</td></tr>`).join("")}
+function submitReq(){const kw=Number($("#rk").value),j=$("#rj").value.trim();
+ if(!(kw>0)||kw>E2.cap)return l2(`<span class="fail">✖ kW must be a number between 1 and ${E2.cap}</span>`);if(!j)return l2(`<span class="fail">✖ Justification is required</span>`);
+ reqs.push({id:"REQ"+(++rid),d:$("#rd").value,kw,j,s:"pending"});l2(`REQ${rid} submitted (pending, no power taken)`);draw2()}
+async function stages(){const c=[...document.querySelectorAll(".chip")];for(const x of c){x.classList.add("on");await sleep(260);x.classList.remove("on")}}
+async function approve(id){if(busy)return;busy=true;const r=reqs.find(x=>x.id==id);l2(`FIFO QUEUE: ${id} enqueued → ticket issued → waits for lock`);await stages();
+ const res=E2.decide(r);r.s=res=="APPROVED"?"approved":"rejected";l2(`CRITICAL SECTION: ${id} → <b>${res}</b> (budget now ${E2.budget} kW, committed atomically)`);busy=false;draw2()}
+function reject(id){const r=reqs.find(x=>x.id==id),why=prompt("Reason for rejection (mandatory):");if(!why)return l2("✖ Reason is mandatory");r.s="rejected";E2.audit.push({id,d:r.d,kw:r.kw,res:"REJECTED by admin: "+why,left:E2.budget});draw2()}
+function provide(id){reqs.find(x=>x.id==id).s="closed";l2(id+" power provided → closed");draw2()}
+async function race(lock){resetE2(true);const A={id:"REQ"+(++rid),d:"CSE",kw:60,j:"A"},B={id:"REQ"+(++rid),d:"ECE",kw:70,j:"B"};
+ l2(`RACE: A=60 kW and B=70 kW arrive together, budget 100 · lock ${lock?"ON":"OFF"}`);await stages();
+ if(lock){E2.decide(A);E2.decide(B);l2("TICKET LOCK: A then B, one at a time → exactly ONE approved")}else{E2.raceNoLock(A,B);l2("NO LOCK: both READ 100 → both DEDUCT → <span class='fail'>LOST UPDATE</span>")}draw2()}
+function dbl(){const r={id:"REQ"+(++rid),d:"CSE",kw:30};l2("Double click: same ID twice");l2("1st → "+E2.decide(r));l2("2nd → "+E2.decide(r));draw2()}
+function resetE2(keep){E2=new Approver();reqs=[];if(!keep)$("#log").innerHTML="";draw2()}
+
+/* ========== TESTS ========== */
+const TESTS=[
+{id:"TC01",e:"1 DSA",n:"CSE avg 386, reading 350",x:"NORMAL",f:()=>{const c=new Campus();c.win.CSE=[386,386,386,386,386];c.sum.CSE=1930;return c.submit("CSE",350).st=="NORMAL"}},
+{id:"TC02",e:"1 DSA",n:"Reading 420 (above avg, below 486)",x:"WARNING (allowed)",f:()=>{const c=new Campus();c.win.CSE=[386,386,386,386,386];c.sum.CSE=1930;return c.submit("CSE",420).st=="WARNING"}},
+{id:"TC03",e:"1 DSA",n:"Reading 500 (above 486)",x:"EXCEEDED",f:()=>{const c=new Campus();c.win.CSE=[386,386,386,386,386];c.sum.CSE=1930;return c.submit("CSE",500).st=="EXCEEDED"}},
+{id:"TC04",e:"1 DSA",n:"Upper bound = avg + 100",x:"limit 486",f:()=>{const c=new Campus();c.win.CSE=[386,386,386,386,386];c.sum.CSE=1930;return c.avg("CSE")+c.allow==486}},
+{id:"TC05",e:"1 DSA",n:"Negative / non-number / unknown dept",x:"all rejected",f:()=>{const c=new Campus();return!!c.submit("CSE",-5).err&&!!c.submit("CSE","abc").err&&!!c.submit("XYZ",10).err}},
+{id:"TC06",e:"1 DSA",n:"Duplicate timestamp",x:"2nd rejected",f:()=>{const c=new Campus();c.submit("CSE",100,"t1");return!!c.submit("CSE",100,"t1").err}},
+{id:"TC07",e:"1 DSA",n:"Heap: EXCEEDED ranked above WARNING",x:"top alert = EXCEEDED",f:()=>{const c=new Campus();c.submit("CSE",420);c.submit("ECE",450);return c.heap.sorted()[0].st=="EXCEEDED"}},
+{id:"TC08",e:"2 OS",n:"Request 40 kW from 100",x:"approved, 60 left",f:()=>{const e=new Approver();return e.decide({id:"a",d:"CSE",kw:40})=="APPROVED"&&e.budget==60}},
+{id:"TC09",e:"2 OS",n:"Race 60 & 70 kW with lock",x:"exactly one approved",f:()=>{const e=new Approver();e.decide({id:"a",d:"C",kw:60});e.decide({id:"b",d:"E",kw:70});return e.audit.filter(x=>x.res=="APPROVED").length==1&&e.budget>=0}},
+{id:"TC10",e:"2 OS",n:"Same request ID twice (idempotent)",x:"deducted once",f:()=>{const e=new Approver();const r={id:"x",d:"C",kw:30};e.decide(r);e.decide(r);return e.budget==70}}];
+function runTests(){TESTS.forEach(t=>{let ok=false;try{ok=t.f()}catch(e){}$("#r_"+t.id).innerHTML=ok?'<span class="pass">✔ PASS</span>':'<span class="fail">✖ FAIL</span>'})}
+go("e1");
+</script></body></html>
