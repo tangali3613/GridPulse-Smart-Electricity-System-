@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridPulse™ — Smart Electricity Meter Monitoring & Approval System</title>
+
+  <!-- Bootstrap 5 & Bootstrap Icons (matching EV_Charging_Scheduling_System reference UI) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-subtle: #eff6ff;
+      --success-color: #10b981;
+      --success-subtle: #ecfdf5;
+      --warning-color: #f59e0b;
+      --warning-subtle: #fffbeb;
+      --danger-color: #ef4444;
+      --danger-subtle: #fef2f2;
+      --purple-color: #7c3aed;
+      --purple-subtle: #f5f3ff;
+      --sidebar-bg: #1f2937;
+      --sidebar-active: #374151;
+      --border-color: #e5e7eb;
+      --card-bg: #ffffff;
+      --body-bg: #f8fafc;
+      --text-muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--body-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #1e293b;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* ---------------- Sidebar Navigation (EV Reference Architecture) ---------------- */
+    #wrapper {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    #sidebar {
+      width: 278px;
+      min-width: 278px;
+      background-color: var(--sidebar-bg);
+      min-height: 100vh;
+      transition: all 0.25s ease;
+      z-index: 1040;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      color: #ffffff;
+    }
+
+    #sidebar .brand-box {
+      padding: 0.5rem 0.5rem 0.75rem;
+      text-align: left;
+    }
+
+    #sidebar .brand-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    #sidebar .brand-sub {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      font-weight: 600;
+      margin-top: 0.2rem;
+    }
+
+    #sidebar .sidebar-heading {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      padding: 0.85rem 0.75rem 0.3rem;
+      text-align: left;
+    }
+
+    #sidebar .nav-link {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.5rem;
+      margin: 0.12rem 0;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      border: none;
+      background: transparent;
+      width: 100%;
+    }
+
+    #sidebar .nav-link i {
+      font-size: 1.1rem;
+      width: 1.75rem;
+      text-align: left;
+    }
+
+    #sidebar .nav-link:hover {
+      background-color: var(--sidebar-active);
+      color: #ffffff;
+    }
+
+    #sidebar .nav-link.active {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    /* ---------------- Main Wrapper & Left-Aligned Headings ---------------- */
+    #main-wrapper {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-navbar {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.95rem 1.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .project-main-heading {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+      line-height: 1.2;
+      text-align: left;
+      letter-spacing: -0.02em;
+    }
+
+    .project-sub-heading {
+      font-size: 0.84rem;
+      color: #475569;
+      margin: 0.15rem 0 0;
+      text-align: left;
+      font-weight: 500;
+    }
+
+    .section-main-heading {
+      text-align: left !important;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .content-container {
+      padding: 1.5rem 1.75rem 2.5rem;
+      flex: 1;
+    }
+
+    /* ---------------- Cards & Components ---------------- */
+    .stat-card {
+      background-color: var(--card-bg);
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      padding: 1.2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      height: 100%;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .card-custom {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-custom .card-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.95rem 1.25rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    /* ---------------- Interactive Pills (Engine 1 & Engine 2 Algorithms) ---------------- */
+    .algo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .algo-pill:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+      background-color: var(--primary-subtle);
+    }
+
+    .algo-pill.active {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .algo-pill.os-pill.active {
+      background-color: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    /* ---------------- OS Lock Monitor Tiles ---------------- */
+    .lock-state-tile {
+      border: 1px solid var(--border-color);
+      border-radius: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .lock-state-tile.active-state {
+      border-width: 2px;
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .lock-state-tile.active-busy {
+      border-width: 2px;
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+
+    .lock-state-tile.active-danger {
+      border-width: 2px;
+      border-color: #ef4444;
+      background: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+    }
+
+    /* ---------------- Console / Execution Log ---------------- */
+    .console-log {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      border-radius: 0.65rem;
+      padding: 1rem;
+      max-height: 290px;
+      overflow-y: auto;
+      line-height: 1.55;
+      text-align: left;
+    }
+
+    .code-snippet {
+      background: #0f172a;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      border-radius: 0.55rem;
+      padding: 0.85rem 1rem;
+      margin: 0;
+      overflow-x: auto;
+      text-align: left;
+    }
+
+    /* Responsive Sidebar for smaller screens */
+    @media (max-width: 991.98px) {
+      #sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        bottom: 0;
+      }
+      #sidebar.show {
+        left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="wrapper">
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside id="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> GridPulse™
+        </div>
+        <div class="brand-sub">Campus Power &amp; Meter Control</div>
+      </div>
+
+      <hr class="border-secondary my-2" />
+
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li class="sidebar-heading">Overview &amp; Stakeholders</li>
+        <li>
+          <button class="nav-link active" id="nav_overview" onclick="loadView('overview')">
+            <i class="bi bi-house-door"></i> System Overview
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" id="nav_staff" onclick="loadView('staff')">
+            <i class="bi bi-person-badge"></i> Department Staff
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" id="nav_admin" onclick="loadView('admin')">
+            <i class="bi bi-speedometer2"></i> Facilities Admin
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" id="nav_grid" onclick="loadView('grid')">
+            <i class="bi bi-plug-fill"></i> Grid Manager
+          </button>
+        </li>
+
+        <li class="sidebar-heading">Engine 1: Anomaly (DSA)</li>
+        <li>
+          <button class="nav-link" id="nav_e1" onclick="loadView('e1')">
+            <i class="bi bi-cpu"></i> E1 · DSA Anomaly Engine
+          </button>
+        </li>
+
+        <li class="sidebar-heading">Engine 2: Concurrency (OS)</li>
+        <li>
+          <button class="nav-link" id="nav_e2" onclick="loadView('e2')">
+            <i class="bi bi-shield-lock"></i> E2 · OS Approval Control
+          </button>
+        </li>
+
+        <li class="sidebar-heading">Engine 3: Integrity (DBMS)</li>
+        <li>
+          <button class="nav-link" id="nav_e3" onclick="loadView('e3')">
+            <i class="bi bi-database-check"></i> E3 · DBMS &amp; 3NF Audit
+          </button>
+        </li>
+
+        <li class="sidebar-heading">Engine 4: Web &amp; API</li>
+        <li>
+          <button class="nav-link" id="nav_e4" onclick="loadView('e4')">
+            <i class="bi bi-globe2"></i> E4 · Web &amp; REST API
+          </button>
+        </li>
+      </ul>
+
+      <hr class="border-secondary" />
+      <div class="px-2 py-1 small text-secondary text-start">
+        <div class="fw-semibold text-light">Team C13 · KLE Tech</div>
+        <div>Guide: Dr. Prema A</div>
+        <div class="mt-1"><span class="badge bg-primary">100 kW Campus Pool</span></div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN CONTENT WRAPPER ================= -->
+    <div id="main-wrapper">
+      <!-- TOP NAVBAR WITH LARGE LEFT-ALIGNED PROJECT TITLE -->
+      <header class="top-navbar d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3 text-start">
+          <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="toggleSidebar()" aria-label="Toggle Navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div class="text-start">
+            <h1 class="project-main-heading">
+              Smart Electricity Meter Monitoring &amp; Approval System
+            </h1>
+            <p class="project-sub-heading">
+              Team C13 · Foundation Integration Project · Guide: <strong>Dr. Prema A</strong> · KLE Technological University
+            </p>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="top-db-badge" class="badge bg-secondary-subtle text-dark border px-3 py-2">
+            <i class="bi bi-database me-1"></i> Checking DB...
+          </span>
+          <span id="top-budget-badge" class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+            <i class="bi bi-battery-charging me-1"></i> Remaining: 100 / 100 kW
+          </span>
+          <span id="top-lock-badge" class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+            <i class="bi bi-lock-fill me-1"></i> Mutex: Available
+          </span>
+        </div>
+      </header>
+
+      <!-- DYNAMIC VIEW CONTAINER -->
+      <main class="content-container" id="mainViewContainer">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* =====================================================================
+       GLOBAL LIVE STATE (Synced with Flask + E2 OS Engine + MySQL)
+       ===================================================================== */
+    const State = {
+      activeView: "overview",
+      dbConnected: false,
+      dbSource: "Connecting...",
+      totalCapacity: 100,
+      remainingBudget: 100,
+      allocatedKw: 0,
+      utilizationPct: 0,
+      pendingCount: 3,
+      approvedCount: 0,
+      lockState: {
+        status: "Available",
+        holder: null,
+        waiting_count: 0,
+        last_event: "Mutex unlocked -> Available",
+        ticket_dispenser: 3,
+        now_serving: 3
+      },
+      meters: {
+        CSE: { avg: 386, limit: 486, last: 386, window: [378, 385, 392, 380, 386] },
+        ECE: { avg: 300, limit: 400, last: 300, window: [295, 305, 298, 302, 300] },
+        MECH: { avg: 350, limit: 450, last: 350, window: [345, 355, 350, 348, 350] },
+        CIVIL: { avg: 200, limit: 300, last: 200, window: [195, 205, 200, 198, 200] }
+      },
+      requests: [],
+      fifoQueue: [],
+      audit: [],
+      executionLogs: [],
+      alerts: []
+    };
+
+    let selectedE1AlgoKey = "hash_map";
+    let selectedE2AlgoKey = "fifo";
+    let lastSimOutput = null;
+    let lastOsTestOutput = null;
+    let lastE1ResultHtml = "";
+    let e1LocalLog = [
+      "Engine 1 ready. Select an algorithm pill or send a reading (e.g. 420 WARNING or 500 EXCEEDED)."
+    ];
+    let e1AlertHeap = [
+      { id: 1, dept: "CSE", units: 510, status: "EXCEEDED", severity: 124 }
+    ];
+    let e1SeenTimestamps = new Set();
+
+    const E1_ALGORITHMS = {
+      hash_map: {
+        num: 1,
+        title: "Hash Map Meter Direct Lookup",
+        ds: "Hash Table (dict) with O(1) Lookup",
+        time: "O(1) average lookup",
+        space: "O(M) where M = 4 departments",
+        formula: "BucketIndex = hash(dept_name) % TableCapacity",
+        desc: "Retrieves the target department meter telemetry object in constant O(1) time without scanning an array of campus buildings.",
+        code: "meter = self.meters_hash_map.get(dept_code)  # O(1) lookup"
+      },
+      validation: {
+        num: 2,
+        title: "Input Sanity & Range Validation Guard",
+        ds: "Boundary Assertion Check",
+        time: "O(1) deterministic check",
+        space: "O(1) auxiliary space",
+        formula: "IsValid = isNumeric(units) AND (0 <= units <= 10,000 kWh)",
+        desc: "Rejects negative sensor readings, null values, and non-numeric strings at the ingestion boundary before modifying any statistics.",
+        code: "if not isinstance(units, (int, float)) or units < 0:\\n    raise ValueError('Units must be >= 0')"
+      },
+      circular_queue: {
+        num: 3,
+        title: "Circular Queue Sliding Window Buffer",
+        ds: "Fixed-Capacity Ring Buffer (collections.deque, W=5)",
+        time: "O(1) push & pop",
+        space: "O(W) bounded memory",
+        formula: "Head = (Head + 1) % W; Tail = (Tail + 1) % W",
+        desc: "Maintains the 5 most recent valid telemetry readings. Evicts the oldest reading in O(1) when full so RAM usage never grows unbounded.",
+        code: "window = deque(maxlen=5)\\nwindow.append(new_reading)  # Auto-evicts oldest in O(1)"
+      },
+      running_sum: {
+        num: 4,
+        title: "O(1) Running Sum & Variance Accumulator",
+        ds: "Scalar Registers (Sigma x, Sigma x^2)",
+        time: "O(1) rolling update",
+        space: "O(1) constant registers",
+        formula: "Sum_new = Sum_old - x_evicted + x_new; Mean = Sum / N",
+        desc: "Updates rolling average and standard deviation in O(1) time by subtracting the evicted element and adding the incoming reading instead of re-summing all W items.",
+        code: "self.sum_x += (new_val - evicted_val)\\nself.mean = self.sum_x / len(self.window)"
+      },
+      upper_bound: {
+        num: 5,
+        title: "Upper Bound Baseline Protection Guard",
+        ds: "Dynamic Limit Comparator",
+        time: "O(1) evaluation",
+        space: "O(1) register",
+        formula: "Upper_Bound = Historical_Average + 100.0 kWh",
+        desc: "Protects historical baseline integrity against power spikes. Readings above Avg + 100 trigger an EXCEEDED alert and are blocked from polluting the rolling average.",
+        code: "limit = dept_avg + 100.0\\nif units > limit:\\n    raise_alert(); exclude_from_window()"
+      },
+      threshold: {
+        num: 6,
+        title: "Dynamic 3-Zone Threshold Classifier",
+        ds: "Trichotomy State Partition",
+        time: "O(1) comparison",
+        space: "O(1) enum state",
+        formula: "x <= avg -> NORMAL | avg < x <= limit -> WARNING | x > limit -> EXCEEDED",
+        desc: "Partitions incoming meter readings into NORMAL (green), WARNING (amber spike within allowance), and EXCEEDED (red overload requiring extra kW approval).",
+        code: "status = 'NORMAL' if u <= avg else ('WARNING' if u <= limit else 'EXCEEDED')"
+      },
+      max_heap: {
+        num: 7,
+        title: "Binary Max-Heap Priority Alert Queue",
+        ds: "Max-Heap Priority Queue (heapq)",
+        time: "O(log K) push/pop, O(1) peek",
+        space: "O(K) active alerts",
+        formula: "Parent(i) = floor((i - 1) / 2); Root = Highest Severity",
+        desc: "Ranks alerts by severity percentage so critical EXCEEDED spikes automatically surface above minor WARNING readings for Facilities Admins.",
+        code: "heapq.heappush(alert_heap, (-severity, alert_payload))\\ntop_alert = alert_heap[0]  # O(1) highest severity peek"
+      },
+      hash_set: {
+        num: 8,
+        title: "Hash Set Duplicate Timestamp Filter",
+        ds: "Hash Set (set) + MySQL UNIQUE KEY (meter_id, read_at)",
+        time: "O(1) membership test",
+        space: "O(N) seen signatures",
+        formula: "Signature = dept + '@' + timestamp",
+        desc: "Detects and rejects duplicate IoT sensor retries carrying the same department and timestamp in O(1) time to prevent double counting.",
+        code: "sig = f'{dept}@{timestamp}'\\nif sig in seen_hashes: return 'REJECTED_DUPLICATE'"
+      }
+    };
+
+    const E2_ALGORITHMS = {
+      fifo: {
+        num: 1,
+        title: "FIFO Waiting Queue (queue.Queue)",
+        subsystem: "Process Scheduling & Fair Arrival Ordering",
+        time: "O(1) enqueue & dequeue",
+        space: "O(R) pending requests",
+        formula: "Order: Request A (1st) -> Request B (2nd) -> Request C (3rd)",
+        desc: "Unlike a plain mutex, Python's queue.Queue with a dedicated worker thread strictly preserves submission order so earlier requests are processed before later ones.",
+        code: "approval_queue.put(req_id)\\nnext_req = approval_queue.get()  # Strict FIFO order"
+      },
+      ticket_lock: {
+        num: 2,
+        title: "Mutex & Fair Ticket Lock (Ownership Tracked)",
+        subsystem: "Thread Synchronization & Mutual Exclusion",
+        time: "O(1) acquire / release",
+        space: "O(1) lock state",
+        formula: "acquired = approval_lock.acquire(timeout=5) ... finally: if acquired: release()",
+        desc: "Coordinates concurrent worker threads inside Python and ensures only the thread that actually acquired the lock can release it in the finally block.",
+        code: "acquired = False\\ntry:\\n    acquired = approval_lock.acquire(timeout=5)\\n    if not acquired: return 'Lock timeout'\\nfinally:\\n    if acquired: approval_lock.release()"
+      },
+      critical_section: {
+        num: 3,
+        title: "Critical Section & Campus Budget Invariant",
+        subsystem: "Shared State Protection (100 kW Pool)",
+        time: "O(1) protected check + deduct",
+        space: "O(1) budget register",
+        formula: "Invariant: Sum(Approved kW) <= 100 kW AND remaining_kw >= 0",
+        desc: "Wraps reading the remaining budget, checking requested_kw <= remaining_kw, and deducting power inside a single mutually exclusive critical section.",
+        code: "SELECT remaining_kw FROM campus_budget WHERE id = 1 FOR UPDATE;\\nif requested_kw <= remaining_kw:\\n    UPDATE campus_budget SET remaining_kw = remaining_kw - requested_kw;"
+      },
+      transaction: {
+        num: 4,
+        title: "ACID Transaction & Atomic Crash Rollback",
+        subsystem: "InnoDB Row Locking & Failure Recovery",
+        time: "O(1) commit or rollback",
+        space: "O(1) undo/redo log",
+        formula: "All-or-Nothing: (Budget Update + Status Update + Audit Log) -> COMMIT | ROLLBACK",
+        desc: "If a failure or crash happens mid-approval before COMMIT, MySQL InnoDB executes ROLLBACK so partial deductions never leave inconsistent data.",
+        code: "try:\\n    # Lock row, deduct budget, update request, insert log\\n    connection.commit()\\nexcept Exception:\\n    connection.rollback()"
+      },
+      idempotency: {
+        num: 5,
+        title: "Idempotency & Double-Click Prevention",
+        subsystem: "At-Most-Once Execution Semantics",
+        time: "O(1) status verification",
+        space: "O(R) stored request statuses",
+        formula: "f(f(request_id)) = f(request_id) (Single deduction max)",
+        desc: "Locks the request row and verifies status == 'PENDING' before deducting. Clicking Approve twice on REQ-101 returns the stored outcome without a second deduction.",
+        code: "if row['status'] != 'PENDING':\\n    conn.rollback()\\n    return 'Already processed - no double deduction'"
+      },
+      deadlock: {
+        num: 6,
+        title: "Deadlock Prevention & Lock-Wait Timeout",
+        subsystem: "Resource Ordering & Bounded Waiting",
+        time: "Bounded timeout (<= 5s)",
+        space: "O(1) lock graph",
+        formula: "Fixed Lock Order: (1) campus_budget -> (2) power_requests",
+        desc: "Prevents circular wait deadlocks by enforcing identical lock acquisition order across every transaction, backed by acquire(timeout=5) and bounded retries.",
+        code: "# Always lock in fixed order:\\n# 1. SELECT ... FROM campus_budget WHERE id=1 FOR UPDATE\\n# 2. SELECT ... FROM power_requests WHERE request_code=%s FOR UPDATE"
+      }
+    };
+
+    let selectedE3AlgoKey = "norm_3nf";
+    let selectedE4AlgoKey = "rbac";
+    let lastDbmsOutput = null;
+    let lastDbmsJoinRows = null;
+    let lastWebOutput = null;
+    let lastApiProbe = null;
+
+    const E3_ALGORITHMS = {
+      norm_3nf: {
+        num: 1,
+        title: "3NF Normalization (UNF -> 1NF -> 2NF -> 3NF)",
+        subsystem: "Relational Schema Design",
+        time: "Zero Redundancy",
+        space: "9 InnoDB Tables",
+        formula: "Every non-key attribute depends on: the key, the whole key, nothing but the key",
+        desc: "Eliminates repeating groups (1NF), partial dependencies on department metadata (2NF -> departments table), and transitive dependencies on user roles/approvals (3NF -> users & approvals tables).",
+        code: "departments(dept_id PK, dept_name, dept_head, avg_units)\\npower_requests(request_id PK, dept_id FK, user_id FK, kw, status)"
+      },
+      er_fk: {
+        num: 2,
+        title: "Entity-Relationship & Referential Integrity",
+        subsystem: "Foreign Keys & Cascading Actions",
+        time: "Strict FK Enforcement",
+        space: "1:N Cardinalities",
+        formula: "departments(1)->(N)meters(1)->(N)readings(1)->(N)alerts",
+        desc: "Enforces parent-child consistency across departments, users, meters, readings, alerts, power_requests, and approvals using ON DELETE CASCADE and ON DELETE SET NULL.",
+        code: "FOREIGN KEY (dept_id) REFERENCES departments(dept_id) ON DELETE CASCADE\\nFOREIGN KEY (dept_id) REFERENCES users(dept_id) ON DELETE SET NULL"
+      },
+      indexing: {
+        num: 3,
+        title: "Composite B-Tree Indexing",
+        subsystem: "Query Optimization",
+        time: "O(log N) range lookup",
+        space: "Balanced B+Tree Index",
+        formula: "INDEX idx_meter_read_at (meter_id, read_at) + UNIQUE uq_meter_timestamp",
+        desc: "Accelerates per-meter historical sliding window queries to O(log N) while preventing duplicate IoT readings at identical timestamps.",
+        code: "UNIQUE KEY uq_meter_timestamp (meter_id, read_at),\\nINDEX idx_meter_read_at (meter_id, read_at)"
+      },
+      constraints: {
+        num: 4,
+        title: "Domain, CHECK & State-Machine Guards",
+        subsystem: "Data Validation at DB Layer",
+        time: "O(1) row constraint",
+        space: "Schema Metadata",
+        formula: "CHECK (units >= 0) | CHECK (0 < requested_kw <= 100) | CHECK (remaining_kw >= 0)",
+        desc: "Protects physical invariants directly inside MySQL InnoDB alongside RequestStateMachine (pending -> approved/rejected -> closed).",
+        code: "remaining_kw INT NOT NULL CHECK (remaining_kw >= 0),\\nstatus ENUM('pending','reserved','approved','rejected','closed')"
+      },
+      acid_locking: {
+        num: 5,
+        title: "InnoDB Row Locking & ACID Transactions",
+        subsystem: "Concurrency & Crash Safety",
+        time: "Serializable Row Lock",
+        space: "InnoDB Undo/Redo Logs",
+        formula: "START TRANSACTION -> SELECT ... FOR UPDATE -> UPDATE -> COMMIT / ROLLBACK",
+        desc: "Acquires exclusive InnoDB row locks on campus_budget and power_requests in fixed order, ensuring atomic multi-table updates.",
+        code: "SELECT remaining_kw FROM campus_budget WHERE id = 1 FOR UPDATE;\\nUPDATE campus_budget SET remaining_kw = remaining_kw - kw WHERE id = 1;"
+      },
+      nfr8_triggers: {
+        num: 6,
+        title: "NFR8 Append-Only Audit Triggers & SHA-256",
+        subsystem: "Tamper-Evident Non-Repudiation",
+        time: "BEFORE UPDATE / DELETE",
+        space: "Immutable Approvals Log",
+        formula: "UPDATE/DELETE on approvals -> SIGNAL SQLSTATE '45000'",
+        desc: "Database-level triggers trg_approvals_no_update and trg_approvals_no_delete reject any tampering on historical approval records even from phpMyAdmin.",
+        code: "CREATE TRIGGER trg_approvals_no_update BEFORE UPDATE ON approvals\\nFOR EACH ROW BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='APPEND-ONLY'; END"
+      }
+    };
+
+    const E4_ALGORITHMS = {
+      rbac: {
+        num: 1,
+        title: "Server-Side RBAC Middleware (HTTP 403)",
+        subsystem: "Authorization & Access Control",
+        time: "O(1) Set Membership",
+        space: "3 Roles Matrix",
+        formula: "authorize(role, action) -> (allowed, 200 | 401 | 403)",
+        desc: "Maps each role (staff, admin, grid_manager) to an explicit permission set. Staff attempting admin approval receives HTTP 403 Forbidden.",
+        code: "allowed, code, msg = RBACMiddleware.authorize('staff', 'approve_power_request')\\n# Returns: (False, 403, 'Forbidden')"
+      },
+      flask_wsgi: {
+        num: 2,
+        title: "Multi-Threaded Flask HTTP Server",
+        subsystem: "Concurrent Request Dispatch",
+        time: "Threaded I/O",
+        space: "Worker Thread Pool",
+        formula: "app.run(host='0.0.0.0', port=8001, threaded=True)",
+        desc: "Handles concurrent HTTP requests from Staff, Admin, Grid Manager, and simulator threads simultaneously on port 8001.",
+        code: "@app.route('/api/os/simulate', methods=['POST'])\\ndef api_os_simulate(): return jsonify(E2_ENGINE.simulate_concurrent_approvals(...))"
+      },
+      rest_contracts: {
+        num: 3,
+        title: "RESTful JSON API Surface & Status Codes",
+        subsystem: "Cross-Engine Interface Contracts",
+        time: "JSON Serialization",
+        space: "Stateless HTTP Payloads",
+        formula: "E4 Web <-> E1 (Readings) / E2 (OS Lock) / E3 (MySQL InnoDB)",
+        desc: "Provides clean REST endpoints connecting UI dashboards with DSA ingestion, OS concurrency simulation, and DBMS state persistence.",
+        code: "GET /api/state | POST /api/readings | POST /api/os/simulate | GET /api/dbms/snapshot"
+      },
+      sqli_defense: {
+        num: 4,
+        title: "Parameterized SQL Queries (SQLi Prevention)",
+        subsystem: "Input Sanitization & DB Safety",
+        time: "O(1) parameter binding",
+        space: "Prepared Statements",
+        formula: "cur.execute('... WHERE request_code = %s', (req_code,))",
+        desc: "All PyMySQL queries pass user inputs strictly as bound tuple parameters rather than string interpolation, eliminating SQL injection.",
+        code: "cur.execute('INSERT INTO power_requests (...) VALUES (%s, %s, ...)', (req_code, dept_id))"
+      },
+      auth_lockout: {
+        num: 5,
+        title: "Salted Hashing & 5-Strike Account Lockout",
+        subsystem: "Brute-Force Authentication Defense",
+        time: "O(1) strike counter",
+        space: "SHA-256 Digest + Lock Set",
+        formula: "failed_attempts[email] >= 5 -> Account Locked (HTTP 423)",
+        desc: "Hashes credentials with SHA-256 salt and locks accounts automatically after 5 consecutive failed login attempts.",
+        code: "if attempts >= 5:\\n    self.locked_accounts.add(email)\\n    return False, 'Security Lockout'"
+      },
+      live_sync: {
+        num: 6,
+        title: "Real-Time State Sync & CORS Headers",
+        subsystem: "Live Dashboard Delivery (<= 3s)",
+        time: "3s Polling + Instant Mutate",
+        space: "Client State Cache",
+        formula: "setInterval(fetchLiveState, 3000) + Access-Control-Allow-Origin: *",
+        desc: "Pushes updated budget, meter windows, FIFO queue, and execution logs to all open stakeholder views without interrupting active form inputs.",
+        code: "if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(activeTag)) renderCurrentView();"
+      }
+    };
+
+    /* =====================================================================
+       NAVIGATION & STATE SYNC
+       ===================================================================== */
+    function toggleSidebar() {
+      const sb = document.getElementById("sidebar");
+      if (sb) sb.classList.toggle("show");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateTopBadges() {
+      const dbBadge = document.getElementById("top-db-badge");
+      const budgetBadge = document.getElementById("top-budget-badge");
+      const lockBadge = document.getElementById("top-lock-badge");
+
+      if (dbBadge) {
+        if (State.dbConnected) {
+          dbBadge.className = "badge bg-success-subtle text-success border border-success-subtle px-3 py-2";
+          dbBadge.innerHTML = `<i class="bi bi-database-check me-1"></i> MySQL Connected (gridpulse)`;
+        } else {
+          dbBadge.className = "badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-2";
+          dbBadge.innerHTML = `<i class="bi bi-cpu me-1"></i> Python E2 Engine Live (DB Offline)`;
+        }
+      }
+
+      if (budgetBadge) {
+        const rem = State.remainingBudget;
+        if (rem < 0) {
+          budgetBadge.className = "badge bg-danger text-white px-3 py-2";
+          budgetBadge.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> INVARIANT BREACH: ${rem} / ${State.totalCapacity} kW`;
+        } else {
+          budgetBadge.className = "badge bg-success-subtle text-success border border-success-subtle px-3 py-2";
+          budgetBadge.innerHTML = `<i class="bi bi-battery-charging me-1"></i> Remaining: ${rem} / ${State.totalCapacity} kW`;
+        }
+      }
+
+      if (lockBadge) {
+        const lst = (State.lockState && State.lockState.status) || "Available";
+        const isBusy = lst !== "Available";
+        lockBadge.className = isBusy
+          ? "badge bg-warning text-dark px-3 py-2"
+          : "badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2";
+        lockBadge.innerHTML = `<i class="bi bi-${isBusy ? "lock-fill" : "unlock-fill"} me-1"></i> Mutex: ${escapeHtml(lst)}`;
+      }
+    }
+
+    async function fetchLiveState() {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) return;
+        const data = await res.json();
+        State.dbConnected = Boolean(data.db_connected);
+        State.dbSource = data.db_source || "In-Memory Engine";
+        State.totalCapacity = data.total_capacity_kw ?? 100;
+        State.remainingBudget = data.remaining_budget_kw ?? 100;
+        State.allocatedKw = data.allocated_kw ?? (State.totalCapacity - State.remainingBudget);
+        State.utilizationPct = data.utilization_pct ?? 0;
+        State.pendingCount = data.pending_count ?? 0;
+        State.approvedCount = data.approved_count ?? 0;
+        if (data.lock_state) State.lockState = data.lock_state;
+        if (data.meters) State.meters = data.meters;
+        if (data.requests) State.requests = data.requests;
+        if (data.fifo_queue) State.fifoQueue = data.fifo_queue;
+        if (data.audit) State.audit = data.audit;
+        if (data.execution_logs) State.executionLogs = data.execution_logs;
+        if (data.alerts) State.alerts = data.alerts;
+
+        updateTopBadges();
+        // Avoid wiping form inputs if user is typing inside an input/select/textarea
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (!["INPUT", "SELECT", "TEXTAREA"].includes(activeTag)) {
+          renderCurrentView();
+        }
+      } catch (err) {
+        updateTopBadges();
+      }
+    }
+
+    function loadView(viewKey) {
+      State.activeView = viewKey;
+      document.querySelectorAll("#sidebar .nav-link").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById("nav_" + viewKey);
+      if (activeBtn) activeBtn.classList.add("active");
+      const sb = document.getElementById("sidebar");
+      if (sb && sb.classList.contains("show")) sb.classList.remove("show");
+      window.scrollTo(0, 0);
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById("mainViewContainer");
+      if (!container) return;
+      switch (State.activeView) {
+        case "overview": container.innerHTML = viewOverview(); break;
+        case "staff": container.innerHTML = viewStaff(); break;
+        case "admin": container.innerHTML = viewAdmin(); break;
+        case "grid": container.innerHTML = viewGrid(); break;
+        case "e1": container.innerHTML = viewE1(); break;
+        case "e2": container.innerHTML = viewE2(); break;
+        case "e3": container.innerHTML = viewE3(); break;
+        case "e4": container.innerHTML = viewE4(); break;
+        default: container.innerHTML = viewOverview();
+      }
+    }
+
+    function statusBadge(status) {
+      const s = String(status || "").toUpperCase();
+      if (s === "APPROVED") return `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>APPROVED</span>`;
+      if (s === "REJECTED") return `<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle-fill me-1"></i>REJECTED</span>`;
+      if (s === "CLOSED") return `<span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-lightning-fill me-1"></i>CLOSED (ENERGIZED)</span>`;
+      return `<span class="badge bg-warning-subtle text-dark border border-warning-subtle"><i class="bi bi-hourglass-split me-1"></i>PENDING</span>`;
+    }
+
+    /* =====================================================================
+       0. SYSTEM OVERVIEW (MATCHING EV_CHARGING_SCHEDULING_SYSTEM INDEX)
+       ===================================================================== */
+    function viewOverview() {
+      const utilPct = Math.max(0, Math.min(100, State.utilizationPct));
+      return `
+        <!-- Hero Banner (Left-Aligned Big Heading like EV Reference) -->
+        <div class="card card-custom border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff;">
+          <div class="card-body p-4 p-md-5 text-start">
+            <div class="row align-items-center">
+              <div class="col-lg-9">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-3">
+                  <i class="bi bi-cpu-fill me-1"></i> 4 Core Academic Engines Active · Team C13
+                </span>
+                <h2 class="display-6 fw-bold mb-2 text-start">
+                  Smart Electricity Meter Monitoring &amp; Approval System
+                </h2>
+                <p class="lead text-white-50 mb-4 text-start">
+                  Campus power management with O(1) DSA anomaly detection, OS Mutex &amp; FIFO concurrency control, 3NF MySQL InnoDB transactions with NFR8 audit triggers, and role-based web workflows.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-primary fw-semibold px-3" onclick="loadView('staff')">
+                    <i class="bi bi-person-badge me-1"></i> Department Staff
+                  </button>
+                  <button class="btn btn-outline-light fw-semibold px-3" onclick="loadView('admin')">
+                    <i class="bi bi-speedometer2 me-1"></i> Facilities Admin
+                  </button>
+                  <button class="btn btn-success fw-semibold px-3" onclick="loadView('grid')">
+                    <i class="bi bi-plug-fill me-1"></i> Grid Manager
+                  </button>
+                </div>
+              </div>
+              <div class="col-lg-3 text-center d-none d-lg-block">
+                <i class="bi bi-lightning-charge-fill text-warning" style="font-size: 7rem; opacity: 0.9;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Top KPI Stat Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+              <div class="text-start">
+                <span class="text-muted small fw-bold">CAMPUS BUDGET</span>
+                <h3 class="fw-bold my-1 text-dark">${State.totalCapacity} kW</h3>
+                <span class="badge bg-primary-subtle text-primary small">Fixed Grid Cap</span>
+              </div>
+              <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-lightning-fill"></i></div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+              <div class="text-start">
+                <span class="text-muted small fw-bold">REMAINING BUDGET</span>
+                <h3 class="fw-bold my-1 ${State.remainingBudget < 0 ? 'text-danger' : 'text-success'}">${State.remainingBudget} kW</h3>
+                <span class="badge bg-success-subtle text-success small">${utilPct}% Utilized</span>
+              </div>
+              <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-battery-charging"></i></div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+              <div class="text-start">
+                <span class="text-muted small fw-bold">PENDING REQUESTS</span>
+                <h3 class="fw-bold my-1 text-warning">${State.pendingCount}</h3>
+                <span class="badge bg-warning-subtle text-dark small">Waiting in FIFO Queue</span>
+              </div>
+              <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+              <div class="text-start">
+                <span class="text-muted small fw-bold">MUTEX / ROW LOCK</span>
+                <h3 class="fw-bold my-1 text-primary" style="font-size:1.35rem;">${escapeHtml(State.lockState.status)}</h3>
+                <span class="badge bg-light text-dark border small">Active Approvals: ${State.approvedCount}</span>
+              </div>
+              <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-shield-lock-fill"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Core Engineering Engines Matrix (Matching EV Reference Cards) -->
+        <h4 class="section-main-heading mb-3"><i class="bi bi-grid-1x2-fill text-primary me-2"></i>Core Academic Engines (4 Disciplines)</h4>
+        <div class="row g-4 mb-4">
+          <div class="col-md-6 col-xl-3">
+            <div class="card card-custom h-100 border-top border-4 border-primary">
+              <div class="card-body p-4 text-start">
+                <div class="stat-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-cpu-fill"></i></div>
+                <h5 class="fw-bold mb-1">1. Anomaly Detection</h5>
+                <span class="badge bg-primary-subtle text-primary mb-2">Engine 1 · DSA · Sanjeev K.</span>
+                <p class="small text-muted mb-3">Hash Map lookup, Circular Window (W=5), O(1) Running Sum, Limit = Avg + 100 guard, and Binary Max-Heap alert priority.</p>
+                <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="loadView('e1')">Open Engine 1 &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-xl-3">
+            <div class="card card-custom h-100 border-top border-4 border-warning">
+              <div class="card-body p-4 text-start">
+                <div class="stat-icon bg-warning-subtle text-warning mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+                <h5 class="fw-bold mb-1">2. Concurrency Control</h5>
+                <span class="badge bg-warning-subtle text-dark mb-2">Engine 2 · OS · Tangali H.</span>
+                <p class="small text-muted mb-3">Mutex + FIFO Queue, Concurrent Thread Simulator, MySQL SELECT FOR UPDATE, Rollback, and Idempotency protection.</p>
+                <button class="btn btn-sm btn-warning fw-semibold text-dark" onclick="loadView('e2')">Open Engine 2 &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-xl-3">
+            <div class="card card-custom h-100 border-top border-4 border-success">
+              <div class="card-body p-4 text-start">
+                <div class="stat-icon bg-success-subtle text-success mb-3"><i class="bi bi-database-check"></i></div>
+                <h5 class="fw-bold mb-1">3. Persistence &amp; 3NF</h5>
+                <span class="badge bg-success-subtle text-success mb-2">Engine 3 · DBMS · Sampathgouda P.</span>
+                <p class="small text-muted mb-3">Normalized 3NF MySQL InnoDB schema, composite index on readings, and tamper-evident NFR8 SQL triggers.</p>
+                <button class="btn btn-sm btn-outline-success fw-semibold" onclick="loadView('e3')">Open Engine 3 &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-xl-3">
+            <div class="card card-custom h-100 border-top border-4 border-info">
+              <div class="card-body p-4 text-start">
+                <div class="stat-icon bg-info-subtle text-info mb-3"><i class="bi bi-globe2"></i></div>
+                <h5 class="fw-bold mb-1">4. Web &amp; REST Delivery</h5>
+                <span class="badge bg-info-subtle text-dark mb-2">Engine 4 · Web · Megha I.</span>
+                <p class="small text-muted mb-3">Flask multi-threaded REST API, 3 Role-Based Stakeholder Workspaces (Staff / Admin / Grid), and live state sync.</p>
+                <button class="btn btn-sm btn-outline-info text-dark fw-semibold" onclick="loadView('e4')">Open Engine 4 &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Campus Meters Snapshot -->
+        <div class="card card-custom">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-activity text-primary me-2"></i>Live Department Smart Meter Status</span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadView('e1')">Test Readings in E1</button>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              ${Object.entries(State.meters).map(([dept, m]) => {
+                const pct = Math.min(100, Math.round((m.last / (m.limit * 1.15)) * 100));
+                const st = m.last > m.limit ? ["danger", "EXCEEDED"] : (m.last > m.avg ? ["warning", "WARNING"] : ["success", "NORMAL"]);
+                return `
+                  <div class="col-md-6 col-xl-3">
+                    <div class="p-3 border rounded bg-light text-start">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>${dept}</strong>
+                        <span class="badge bg-${st[0]}">${st[1]}</span>
+                      </div>
+                      <div class="small text-muted mb-2">Last: <strong>${m.last}</strong> | Avg: ${m.avg} | Limit: ${m.limit}</div>
+                      <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-${st[0]}" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       1. STAKEHOLDER WORKSPACES (STAFF / ADMIN / GRID MANAGER)
+       ===================================================================== */
+    function viewStaff() {
+      const selEl = document.getElementById("staffDeptSelect");
+      const dept = selEl ? selEl.value : "CSE";
+      const m = State.meters[dept] || { avg: 300, limit: 400, last: 300, window: [300] };
+      const pct = Math.min(100, Math.round((m.last / (m.limit * 1.2)) * 100));
+      const badge = m.last > m.limit ? `<span class="badge bg-danger">EXCEEDED</span>` : (m.last > m.avg ? `<span class="badge bg-warning text-dark">WARNING</span>` : `<span class="badge bg-success">NORMAL</span>`);
+      const deptReqs = State.requests.filter(r => r.dept === dept);
+
+      return `
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div class="text-start">
+            <h3 class="section-main-heading mb-1"><i class="bi bi-person-badge text-primary me-2"></i>Department Staff Portal</h3>
+            <p class="text-muted mb-0">Monitor department smart meter telemetry (Avg + 100 rule) and submit power increase requests.</p>
+          </div>
+          <span class="badge bg-primary px-3 py-2">Role: Department Staff</span>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-speedometer text-primary me-2"></i>Department Meter Telemetry</span>
+                <select class="form-select form-select-sm w-auto" id="staffDeptSelect" onchange="renderCurrentView()">
+                  ${Object.keys(State.meters).map(d => `<option value="${d}" ${d === dept ? "selected" : ""}>${d}</option>`).join("")}
+                </select>
+              </div>
+              <div class="card-body text-start">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="text-muted">Latest Reading: <strong class="text-dark fs-5">${m.last} kWh</strong></span>
+                  ${badge}
+                </div>
+                <div class="progress mb-3" style="height: 16px;">
+                  <div class="progress-bar ${m.last > m.limit ? "bg-danger" : (m.last > m.avg ? "bg-warning" : "bg-success")}" style="width: ${pct}%">${pct}%</div>
+                </div>
+                <div class="row g-2 small">
+                  <div class="col-4"><div class="p-2 bg-light rounded border">Avg Baseline<br><strong>${m.avg} kWh</strong></div></div>
+                  <div class="col-4"><div class="p-2 bg-light rounded border">Upper Limit<br><strong>${m.limit} kWh</strong></div></div>
+                  <div class="col-4"><div class="p-2 bg-light rounded border">Window (W=5)<br><strong>[${m.window.join(", ")}]</strong></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header"><i class="bi bi-send-plus text-success me-2"></i>Request Extra Campus Power</div>
+              <div class="card-body text-start">
+                <div class="row g-2 mb-2">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select class="form-select" id="staffReqDept">
+                      <option value="CSE">CSE</option><option value="ECE">ECE</option><option value="MECH">MECH</option><option value="CIVIL">CIVIL</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Requested Power (kW)</label>
+                    <input type="number" class="form-control" id="staffReqKw" value="40" min="1" max="100" />
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Meter / Building</label>
+                  <input type="text" class="form-control" id="staffReqBldg" placeholder="e.g. CSE Block (MTR-CSE-01)" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Justification (Mandatory)</label>
+                  <input type="text" class="form-control" id="staffReqJust" placeholder="e.g. AI GPU Cluster Lab Exam" />
+                </div>
+                <button class="btn btn-primary w-100 fw-semibold" onclick="submitStaffReq()">
+                  <i class="bi bi-upload me-1"></i> Submit Power Request (Saves to FIFO &amp; DB)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-custom">
+          <div class="card-header">Requests Submitted for ${dept}</div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Request ID</th><th>Building / Meter</th><th>Power</th><th>Justification</th><th>Status</th><th>Time</th></tr>
+              </thead>
+              <tbody class="small">
+                ${deptReqs.length === 0 ? `<tr><td colspan="6" class="text-center py-3 text-muted">No requests found for ${dept}.</td></tr>` :
+                  deptReqs.map(r => `<tr><td><code>${r.id}</code></td><td>${escapeHtml(r.building || r.dept)}</td><td><strong>${r.kw} kW</strong></td><td>${escapeHtml(r.justification)}</td><td>${statusBadge(r.status)}</td><td>${escapeHtml(r.time)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitStaffReq() {
+      const dept = document.getElementById("staffReqDept").value;
+      const kw = parseInt(document.getElementById("staffReqKw").value, 10);
+      const building = document.getElementById("staffReqBldg").value.trim();
+      const just = document.getElementById("staffReqJust").value.trim();
+      if (!kw || kw <= 0 || kw > 100) return alert("Enter requested kW between 1 and 100.");
+      if (!just) return alert("Justification is mandatory.");
+      const res = await fetch("/api/os/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dept, kw, reason: just, building })
+      });
+      const out = await res.json();
+      if (!out.success) return alert("Error: " + out.error);
+      await fetchLiveState();
+      renderCurrentView();
+      alert("Submitted " + out.req_id + " as PENDING!");
+    }
+
+    function viewAdmin() {
+      const utilPct = Math.max(0, Math.min(100, State.utilizationPct));
+      return `
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div class="text-start">
+            <h3 class="section-main-heading mb-1"><i class="bi bi-speedometer2 text-warning me-2"></i>Facilities Administrator Console</h3>
+            <p class="text-muted mb-0">Approve or reject department power requests safely under the 100 kW campus budget lock.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="loadView('e2')">
+              <i class="bi bi-shield-lock me-1"></i> Open Concurrent Simulator
+            </button>
+            <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="resetBudgetAction(false)">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Budget to 100 kW
+            </button>
+          </div>
+        </div>
+
+        <div class="card card-custom mb-4">
+          <div class="card-body text-start">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold">Campus Electricity Budget Utilization (${utilPct}%)</span>
+              <span class="fw-bold ${State.remainingBudget < 0 ? 'text-danger' : 'text-success'}">${State.remainingBudget} kW Remaining / ${State.totalCapacity} kW Total</span>
+            </div>
+            <div class="progress" style="height: 22px;">
+              <div class="progress-bar ${State.remainingBudget < 0 ? 'bg-danger' : 'bg-primary'}" style="width: ${utilPct}%">${State.allocatedKw} kW Approved</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-custom">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-check text-primary me-2"></i>All Department Power Requests</span>
+            <span class="badge bg-light text-dark border">Mutex + MySQL FOR UPDATE Protected</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Req ID</th><th>Dept</th><th>Meter / Building</th><th>Power</th><th>Justification</th><th>Status</th><th>Decision</th></tr>
+              </thead>
+              <tbody class="small">
+                ${State.requests.map(r => `
+                  <tr>
+                    <td><code>${r.id}</code></td>
+                    <td><strong>${r.dept}</strong></td>
+                    <td>${escapeHtml(r.building || "Smart Meter")}</td>
+                    <td><strong>${r.kw} kW</strong></td>
+                    <td>${escapeHtml(r.justification)}</td>
+                    <td>${statusBadge(r.status)}</td>
+                    <td>
+                      ${r.status === "PENDING" ? `
+                        <button class="btn btn-sm btn-success me-1" onclick="adminDecide('${r.id}', 'approved')"><i class="bi bi-check-lg"></i> Approve</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="adminDecide('${r.id}', 'rejected')"><i class="bi bi-x-lg"></i> Reject</button>
+                      ` : `<span class="text-muted">Processed</span>`}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function adminDecide(reqId, decision) {
+      let reason = "";
+      if (decision === "rejected") {
+        reason = prompt("Enter mandatory rejection reason for " + reqId + ":", "Insufficient campus power capacity");
+        if (!reason) return;
+      }
+      const res = await fetch("/api/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ req_id: reqId, decision, reason })
+      });
+      const out = await res.json();
+      await fetchLiveState();
+      renderCurrentView();
+      if (out.msg) alert(out.msg);
+    }
+
+    function viewGrid() {
+      const approvedList = State.requests.filter(r => r.status === "APPROVED");
+      return `
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div class="text-start">
+            <h3 class="section-main-heading mb-1"><i class="bi bi-plug-fill text-success me-2"></i>Electricity Grid Manager Operations</h3>
+            <p class="text-muted mb-0">Energize approved department feeders and audit NFR8 immutable logs.</p>
+          </div>
+          <span class="badge bg-success px-3 py-2">Role: Grid Manager</span>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">SUBSTATION RATING</span><h3 class="fw-bold mb-0">150 kVA</h3></div></div>
+          <div class="col-md-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">3-PHASE VOLTAGE</span><h3 class="fw-bold mb-0 text-primary">415.2 V</h3></div></div>
+          <div class="col-md-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">POWER FACTOR</span><h3 class="fw-bold mb-0 text-warning">0.94 PF</h3></div></div>
+          <div class="col-md-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">ALLOCATED LOAD</span><h3 class="fw-bold mb-0 text-success">${State.allocatedKw} kW</h3></div></div>
+        </div>
+
+        <div class="card card-custom mb-4">
+          <div class="card-header">Approved Feeders Awaiting Energization</div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Request ID</th><th>Dept</th><th>Approved kW</th><th>Justification</th><th>Action</th></tr>
+              </thead>
+              <tbody class="small">
+                ${approvedList.length === 0 ? `<tr><td colspan="5" class="text-center py-3 text-muted">No approved requests awaiting energization.</td></tr>` :
+                  approvedList.map(r => `
+                    <tr>
+                      <td><code>${r.id}</code></td>
+                      <td><strong>${r.dept}</strong></td>
+                      <td><strong>${r.kw} kW</strong></td>
+                      <td>${escapeHtml(r.justification)}</td>
+                      <td><button class="btn btn-sm btn-primary fw-semibold" onclick="energizeAction('${r.id}')"><i class="bi bi-lightning-fill me-1"></i> Provide Power &amp; Close</button></td>
+                    </tr>
+                  `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-custom">
+          <div class="card-header">Immutable Approval Audit Trail (NFR8 Append-Only)</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Audit ID</th><th>Request</th><th>Dept</th><th>Action</th><th>Budget Before -> After</th><th>Time</th><th>SHA-256 Signature</th></tr>
+              </thead>
+              <tbody class="small">
+                ${State.audit.length === 0 ? `<tr><td colspan="7" class="text-center py-3 text-muted">No audit rows recorded yet.</td></tr>` :
+                  State.audit.map(a => `
+                    <tr>
+                      <td><code>${a.id}</code></td>
+                      <td><strong>${a.reqId}</strong></td>
+                      <td>${a.dept}</td>
+                      <td><span class="badge bg-info-subtle text-dark">${escapeHtml(a.action)}</span></td>
+                      <td>${a.budget_before} &rarr; ${a.budget_after} kW</td>
+                      <td>${escapeHtml(a.time)}</td>
+                      <td><code class="text-success">${escapeHtml(a.hash)}</code></td>
+                    </tr>
+                  `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function energizeAction(reqId) {
+      const res = await fetch("/api/energize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ req_id: reqId })
+      });
+      const out = await res.json();
+      await fetchLiveState();
+      renderCurrentView();
+      if (out.msg) alert(out.msg);
+    }
+
+    /* =====================================================================
+       2. ENGINE 1: DSA — ANOMALY DETECTION (SEPARATE ALGORITHM CARDS)
+       ===================================================================== */
+    function renderE1AlgoCard(key) {
+      const a = E1_ALGORITHMS[key] || E1_ALGORITHMS.hash_map;
+      return `
+        <div class="card card-custom border-start border-4 border-primary mb-4">
+          <div class="card-body text-start">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <span class="badge bg-primary-subtle text-primary mb-1">Algorithm ${a.num} of 8 · ${escapeHtml(a.ds)}</span>
+                <h5 class="fw-bold mb-0">${escapeHtml(a.title)}</h5>
+              </div>
+              <div class="d-flex gap-2">
+                <span class="badge bg-success-subtle text-success border">${escapeHtml(a.time)}</span>
+                <span class="badge bg-info-subtle text-dark border">${escapeHtml(a.space)}</span>
+              </div>
+            </div>
+            <p class="text-muted small mb-2">${escapeHtml(a.desc)}</p>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="p-2 bg-light border rounded small"><strong>Formula / Rule:</strong><br><code>${escapeHtml(a.formula)}</code></div>
+              </div>
+              <div class="col-md-6">
+                <pre class="code-snippet">${escapeHtml(a.code)}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectE1Algo(key) {
+      selectedE1AlgoKey = key;
+      document.querySelectorAll("#e1Pills .algo-pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-algo") === key);
+      });
+      const el = document.getElementById("e1AlgoCardContainer");
+      if (el) el.innerHTML = renderE1AlgoCard(key);
+    }
+
+    function viewE1() {
+      const depts = Object.keys(State.meters);
+      return `
+        <div class="card card-custom p-3 mb-4 border-start border-4 border-primary">
+          <div class="d-flex flex-wrap align-items-center justify-content-between">
+            <div class="text-start">
+              <h3 class="section-main-heading mb-1"><i class="bi bi-cpu-fill text-primary me-2"></i>Engine 1 – Data Structures &amp; Algorithms (Anomaly Detection)</h3>
+              <p class="text-muted small mb-0">Owner: <strong>Sanjeev Kulkarni (02FE24BCS140)</strong> · Limit Rule: <strong>Average + 100 kWh</strong> (CSE avg 386 &rarr; limit 486).</p>
+            </div>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2">O(1) Sliding Window + Max-Heap</span>
+          </div>
+        </div>
+
+        <div class="mb-2 small fw-bold text-uppercase text-muted text-start">Click any algorithm to inspect its separate description, formula &amp; complexity:</div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="e1Pills">
+          ${Object.entries(E1_ALGORITHMS).map(([k, a]) => `
+            <span class="algo-pill ${selectedE1AlgoKey === k ? "active" : ""}" data-algo="${k}" onclick="selectE1Algo('${k}')">
+              ${a.num}. ${escapeHtml(a.title)}
+            </span>
+          `).join("")}
+        </div>
+
+        <div id="e1AlgoCardContainer">${renderE1AlgoCard(selectedE1AlgoKey)}</div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header"><i class="bi bi-send-check text-primary me-2"></i>Send Smart Meter Reading (Interactive Pipeline)</div>
+              <div class="card-body text-start">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Department</label>
+                  <select class="form-select" id="e1Dept" onfocus="selectE1Algo('hash_map')">
+                    ${depts.map(d => `<option value="${d}">${d}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Units Consumed (kWh)</label>
+                  <input type="number" class="form-control" id="e1Units" placeholder="e.g. 420 (Warning) or 500 (Exceeded)" onfocus="selectE1Algo('validation')" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Timestamp (Duplicate Check)</label>
+                  <input type="text" class="form-control" id="e1Time" placeholder="e.g. 10:30" onfocus="selectE1Algo('hash_set')" />
+                </div>
+                <button class="btn btn-primary w-100 fw-semibold mb-2" onclick="runE1Reading()">
+                  <i class="bi bi-play-fill me-1"></i> Send Reading Through 8-Stage DSA Pipeline
+                </button>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <button class="btn btn-sm btn-outline-success" onclick="presetE1('CSE', 350)">Normal (350)</button>
+                  <button class="btn btn-sm btn-outline-warning text-dark" onclick="presetE1('CSE', 420)">Warning (420)</button>
+                  <button class="btn btn-sm btn-outline-danger" onclick="presetE1('CSE', 500)">Exceeded (500)</button>
+                  <button class="btn btn-sm btn-outline-secondary" onclick="presetE1('CSE', -10)">Negative (-10)</button>
+                </div>
+                ${lastE1ResultHtml}
+                <div class="console-log">${e1LocalLog.map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card card-custom mb-4">
+              <div class="card-header">Live Department Meters &amp; Sliding Windows</div>
+              <div class="card-body text-start">
+                ${depts.map(d => {
+                  const m = State.meters[d];
+                  const pct = Math.min(100, Math.round((m.last / (m.limit * 1.15)) * 100));
+                  const color = m.last > m.limit ? "danger" : (m.last > m.avg ? "warning" : "success");
+                  return `
+                    <div class="mb-3">
+                      <div class="d-flex justify-content-between small mb-1">
+                        <strong>${d}</strong>
+                        <span>avg ${m.avg} · limit ${m.limit} · window [${m.window.join(", ")}]</span>
+                      </div>
+                      <div class="progress" style="height: 12px;">
+                        <div class="progress-bar bg-${color}" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="card card-custom">
+              <div class="card-header">Alert Priority Queue (Binary Max-Heap — Highest Severity First)</div>
+              <div class="card-body text-start">
+                ${[...e1AlertHeap].sort((a, b) => b.severity - a.severity).slice(0, 6).map(a => `
+                  <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded border bg-light small">
+                    <span><strong>#${a.id} ${a.dept}</strong> used <strong>${a.units} kWh</strong></span>
+                    <span>
+                      <span class="badge ${a.status === 'EXCEEDED' ? 'bg-danger' : 'bg-warning text-dark'}">${a.status}</span>
+                      <span class="text-muted ms-1">severity +${a.severity}</span>
+                    </span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function presetE1(dept, units) {
+      document.getElementById("e1Dept").value = dept;
+      document.getElementById("e1Units").value = units;
+      runE1Reading();
+    }
+
+    async function runE1Reading() {
+      const dept = document.getElementById("e1Dept").value;
+      const unitsRaw = document.getElementById("e1Units").value;
+      const ts = document.getElementById("e1Time").value.trim();
+      const units = parseFloat(unitsRaw);
+
+      e1LocalLog = [];
+      e1LocalLog.push(`HASH MAP: meter '${dept}' found in O(1)`);
+      if (isNaN(units) || units < 0) {
+        e1LocalLog.push(`VALIDATION: REJECTED invalid/negative reading (${unitsRaw})`);
+        lastE1ResultHtml = `<div class="alert alert-danger py-2 small">Validation Guard rejected invalid reading!</div>`;
+        selectE1Algo("validation");
+        renderCurrentView();
+        return;
+      }
+      e1LocalLog.push(`VALIDATION: ${units} kWh passed range guard`);
+
+      if (ts) {
+        const sig = `${dept}@${ts}`;
+        if (e1SeenTimestamps.has(sig)) {
+          e1LocalLog.push(`HASH SET: Duplicate signature '${sig}' rejected in O(1)!`);
+          lastE1ResultHtml = `<div class="alert alert-warning py-2 small">Duplicate timestamp '${escapeHtml(sig)}' blocked!</div>`;
+          selectE1Algo("hash_set");
+          renderCurrentView();
+          return;
+        }
+        e1SeenTimestamps.add(sig);
+        e1LocalLog.push(`HASH SET: Unique timestamp '${sig}' recorded`);
+      }
+
+      const m = State.meters[dept];
+      const avg = m.avg;
+      const limit = m.limit;
+      let status = "NORMAL";
+      if (units > limit) status = "EXCEEDED";
+      else if (units > avg) status = "WARNING";
+
+      e1LocalLog.push(`RUNNING SUM: avg=${avg}, UPPER BOUND = ${avg} + 100 = ${limit}`);
+      e1LocalLog.push(`THRESHOLD: ${units} -> ${status}`);
+
+      if (status !== "NORMAL") {
+        const sev = Math.max(1, Math.round(units - avg));
+        e1AlertHeap.push({ id: e1AlertHeap.length + 1, dept, units, status, severity: sev });
+        e1LocalLog.push(`MAX-HEAP: pushed alert (severity +${sev})`);
+      }
+
+      if (status === "EXCEEDED") {
+        e1LocalLog.push(`BASELINE GUARD: EXCEEDED spike excluded from sliding window!`);
+        lastE1ResultHtml = `<div class="alert alert-danger py-2 small"><strong>EXCEEDED:</strong> ${units} kWh &gt; Limit ${limit}. Alert pushed to Max-Heap!</div>`;
+      } else {
+        e1LocalLog.push(`CIRCULAR WINDOW: evicted oldest, appended ${units} in O(1)`);
+        lastE1ResultHtml = `<div class="alert alert-${status === 'WARNING' ? 'warning' : 'success'} py-2 small"><strong>${status}:</strong> Reading ${units} kWh ingested.</div>`;
+      }
+
+      await fetch("/api/readings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dept, units })
+      });
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    /* =====================================================================
+       3. ENGINE 2: OS CONCURRENCY & APPROVAL CONTROL (COMPLETE DASHBOARD)
+       ===================================================================== */
+    function renderE2AlgoCard(key) {
+      const a = E2_ALGORITHMS[key] || E2_ALGORITHMS.fifo;
+      return `
+        <div class="card card-custom border-start border-4 border-warning mb-4">
+          <div class="card-body text-start">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <span class="badge bg-warning-subtle text-dark mb-1">OS Concept ${a.num} of 6 · ${escapeHtml(a.subsystem)}</span>
+                <h5 class="fw-bold mb-0">${escapeHtml(a.title)}</h5>
+              </div>
+              <div class="d-flex gap-2">
+                <span class="badge bg-primary-subtle text-primary border">${escapeHtml(a.time)}</span>
+                <span class="badge bg-secondary-subtle text-dark border">${escapeHtml(a.space)}</span>
+              </div>
+            </div>
+            <p class="text-muted small mb-2">${escapeHtml(a.desc)}</p>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="p-2 bg-light border rounded small"><strong>Invariant / Rule:</strong><br><code>${escapeHtml(a.formula)}</code></div>
+              </div>
+              <div class="col-md-6">
+                <pre class="code-snippet">${escapeHtml(a.code)}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectE2Algo(key) {
+      selectedE2AlgoKey = key;
+      document.querySelectorAll("#e2Pills .algo-pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-algo") === key);
+      });
+      const el = document.getElementById("e2AlgoCardContainer");
+      if (el) el.innerHTML = renderE2AlgoCard(key);
+    }
+
+    function viewE2() {
+      const utilPct = Math.max(0, Math.min(100, State.utilizationPct));
+      const lockSt = (State.lockState && State.lockState.status) || "Available";
+      const pendingReqs = State.requests.filter(r => r.status === "PENDING");
+      const simResHtml = lastSimOutput ? `
+        <div class="alert ${lastSimOutput.invariant_violated ? 'alert-danger' : 'alert-success'} mt-3 text-start mb-0">
+          <div class="fw-bold mb-1">
+            <i class="bi bi-${lastSimOutput.invariant_violated ? 'exclamation-octagon-fill' : 'shield-check'} me-1"></i>
+            ${escapeHtml(lastSimOutput.summary)}
+          </div>
+          <div class="table-responsive mt-2">
+            <table class="table table-sm table-bordered bg-white mb-0 small">
+              <thead><tr><th>Request</th><th>Outcome</th><th>Detail</th></tr></thead>
+              <tbody>
+                ${(lastSimOutput.results || []).map(x => `
+                  <tr>
+                    <td><code>${escapeHtml(x.req_id)}</code></td>
+                    <td><strong>${escapeHtml(x.decision)}</strong></td>
+                    <td>${escapeHtml(x.msg || ("Read budget " + x.read_budget + " kW"))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : "";
+
+      const osTestHtml = lastOsTestOutput ? `
+        <div class="alert alert-info mt-3 mb-0 small text-start">
+          <strong><i class="bi bi-terminal-fill me-1"></i>Verification Result:</strong> ${escapeHtml(lastOsTestOutput.summary)}
+        </div>
+      ` : "";
+
+      return `
+        <!-- 01. Engine Overview Banner -->
+        <div class="card card-custom p-3 mb-4 border-start border-4 border-warning">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="text-start">
+              <span class="badge bg-warning text-dark mb-1">ENGINE E2 – OS CONCURRENCY CONTROL</span>
+              <h3 class="section-main-heading mb-1">Concurrency &amp; Approval Control Dashboard</h3>
+              <p class="text-muted small mb-0">Operating Systems Engine | Owner: <strong>Tangali Haragi (02FE24BCS131)</strong> · Prevents simultaneous approvals from exceeding the 100 kW campus budget.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-primary fw-semibold" onclick="loadOsPresetAction()">
+                <i class="bi bi-lightning-fill me-1"></i> Load 60 / 70 / 30 Demo Preset
+              </button>
+              <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="resetBudgetAction(false)">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Budget to 100 kW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        ${State.remainingBudget < 0 ? `
+          <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <span class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>CRITICAL INVARIANT VIOLATION: Concurrent Race Condition Over-Approved Campus Power (${State.allocatedKw} kW / 100 kW)!</span>
+            <button class="btn btn-sm btn-danger fw-bold" onclick="resetBudgetAction(true)">🔄 Reset Budget to 100 kW</button>
+          </div>
+        ` : ""}
+
+        <!-- Separate OS Mechanism Pills -->
+        <div class="mb-2 small fw-bold text-uppercase text-muted text-start">Click any OS mechanism to inspect its implementation &amp; invariants:</div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="e2Pills">
+          ${Object.entries(E2_ALGORITHMS).map(([k, a]) => `
+            <span class="algo-pill os-pill ${selectedE2AlgoKey === k ? "active" : ""}" data-algo="${k}" onclick="selectE2Algo('${k}')">
+              ${a.num}. ${escapeHtml(a.title)}
+            </span>
+          `).join("")}
+        </div>
+        <div id="e2AlgoCardContainer">${renderE2AlgoCard(selectedE2AlgoKey)}</div>
+
+        <!-- 02. Live Electricity Budget Monitoring -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">CAMPUS BUDGET</span><h3 class="fw-bold mb-0 text-dark">${State.totalCapacity} kW</h3><small class="text-muted">Sanctioned Limit</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">APPROVED POWER</span><h3 class="fw-bold mb-0 text-primary">${State.allocatedKw} kW</h3><small class="text-muted">${State.approvedCount} Active Approvals</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">REMAINING BUDGET</span><h3 class="fw-bold mb-0 ${State.remainingBudget < 0 ? 'text-danger' : 'text-success'}">${State.remainingBudget} kW</h3><small class="text-muted">${utilPct}% Utilized</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">PENDING / WAITING</span><h3 class="fw-bold mb-0 text-warning">${State.pendingCount}</h3><small class="text-muted">Lock: ${escapeHtml(lockSt)}</small></div></div>
+        </div>
+
+        <div class="card card-custom mb-4">
+          <div class="card-body text-start">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong>Electricity Budget Utilization (${utilPct}%)</strong>
+              <span class="small text-muted">${State.allocatedKw} kW approved &middot; ${State.remainingBudget} kW remaining</span>
+            </div>
+            <div class="progress" style="height: 22px;">
+              <div class="progress-bar ${State.remainingBudget < 0 ? 'bg-danger' : 'bg-success'}" style="width: ${utilPct}%">${utilPct}%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 & 05. Submit Electricity Request + Lock & Critical-Section Monitor -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-5">
+            <div class="card card-custom h-100">
+              <div class="card-header"><i class="bi bi-plus-circle-fill text-primary me-2"></i>03 · Submit Electricity Request (PENDING)</div>
+              <div class="card-body text-start">
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Department Name</label>
+                    <select class="form-select" id="e2Dept" onfocus="selectE2Algo('fifo')">
+                      <option value="CSE">CSE</option><option value="ECE">ECE</option><option value="MECH">MECH</option><option value="CIVIL">CIVIL</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Requested Power (kW)</label>
+                    <input type="number" class="form-control" id="e2Kw" placeholder="e.g. 60" min="1" max="100" onfocus="selectE2Algo('critical_section')" />
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Meter / Building Name</label>
+                  <input type="text" class="form-control" id="e2Building" placeholder="e.g. CSE Block (MTR-CSE-01)" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Reason for Request</label>
+                  <input type="text" class="form-control" id="e2Reason" placeholder="e.g. VLSI Fabrication Lab Run" onfocus="selectE2Algo('transaction')" />
+                </div>
+                <button class="btn btn-primary w-100 fw-semibold" onclick="submitE2RequestAction()">
+                  <i class="bi bi-send-fill me-1"></i> Submit Request to MySQL &amp; FIFO Queue
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="card card-custom h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-lock-fill text-warning me-2"></i>05 · Lock &amp; Critical-Section Live Monitor</span>
+                <span class="badge bg-light text-dark border">Ticket #${State.lockState.ticket_dispenser} · Serving #${State.lockState.now_serving}</span>
+              </div>
+              <div class="card-body text-start">
+                <div class="row g-2 mb-3">
+                  <div class="col-sm-6 col-md-4"><div class="lock-state-tile ${lockSt === 'Available' ? 'active-state' : ''}"><div class="small text-muted">Mutex unlocked</div><strong>Available</strong></div></div>
+                  <div class="col-sm-6 col-md-4"><div class="lock-state-tile ${lockSt === 'Busy' ? 'active-busy' : ''}"><div class="small text-muted">Mutex locked</div><strong>Busy</strong></div></div>
+                  <div class="col-sm-6 col-md-4"><div class="lock-state-tile ${lockSt === 'Executing approval' ? 'active-busy' : ''}"><div class="small text-muted">Critical section</div><strong>Executing approval</strong></div></div>
+                  <div class="col-sm-6 col-md-4"><div class="lock-state-tile ${lockSt === 'Waiting for lock' ? 'active-busy' : ''}"><div class="small text-muted">Waiting process</div><strong>Waiting for lock</strong></div></div>
+                  <div class="col-sm-6 col-md-4"><div class="lock-state-tile ${lockSt === 'Available' ? 'active-state' : ''}"><div class="small text-muted">Lock released</div><strong>Available</strong></div></div>
+                  <div class="col-sm-6 col-md-4"><div class="lock-state-tile ${lockSt === 'Retry required' ? 'active-danger' : ''}"><div class="small text-muted">Timeout (5s)</div><strong>Retry required</strong></div></div>
+                </div>
+                <div class="p-2 bg-light border rounded small">
+                  <strong>Latest Synchronization Event:</strong> ${escapeHtml(State.lockState.last_event || "Mutex Available")}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04. Multiple Request Concurrent Simulator (THE MAIN DEMO!) -->
+        <div class="card card-custom mb-4 border-top border-4 border-primary">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+            <span><i class="bi bi-diagram-3-fill text-primary me-2"></i>04 · Simultaneous Request Simulator (Multi-Threaded Execution)</span>
+            <span class="badge bg-primary-subtle text-primary">ThreadPoolExecutor + queue.Queue + MySQL FOR UPDATE</span>
+          </div>
+          <div class="card-body text-start">
+            <p class="small text-muted mb-3">
+              Select two or more <strong>PENDING</strong> requests below (e.g. CSE 60 kW, ECE 70 kW, MECH 30 kW) and launch simultaneous approval worker threads to verify how Mutex + FIFO + InnoDB Row Locking prevents over-allocation.
+            </p>
+            <div class="row g-2 mb-3">
+              ${pendingReqs.length === 0 ? `
+                <div class="col-12">
+                  <div class="alert alert-secondary mb-0 d-flex justify-content-between align-items-center">
+                    <span>All requests have been processed. Click <strong>Load 60 / 70 / 30 Demo Preset</strong> to test concurrent approvals again.</span>
+                    <button class="btn btn-sm btn-primary fw-semibold" onclick="loadOsPresetAction()">Load 60 / 70 / 30 Preset</button>
+                  </div>
+                </div>
+              ` : pendingReqs.map(r => `
+                <div class="col-md-4">
+                  <label class="d-flex align-items-center gap-2 p-2 border rounded bg-light cursor-pointer">
+                    <input type="checkbox" class="form-check-input sim-req-chk" value="${r.id}" checked />
+                    <div class="small">
+                      <strong>${r.id} · ${r.dept} (${r.kw} kW)</strong>
+                      <div class="text-muted text-truncate" style="max-width: 210px;">${escapeHtml(r.justification)}</div>
+                    </div>
+                  </label>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-primary fw-semibold" onclick="runConcurrentSim(true, 'threadpool')">
+                <i class="bi bi-shield-fill-check me-1"></i> Simulate Concurrent Approvals (Lock ON)
+              </button>
+              <button class="btn btn-success fw-semibold" onclick="runConcurrentSim(true, 'fifo')">
+                <i class="bi bi-list-ol me-1"></i> Execute Strict FIFO Queue Order (A &rarr; B &rarr; C)
+              </button>
+              <button class="btn btn-outline-danger fw-semibold" onclick="runConcurrentSim(false, 'threadpool')">
+                <i class="bi bi-unlock-fill me-1"></i> Simulate Race Condition (Lock OFF - Unsafe)
+              </button>
+            </div>
+            ${simResHtml}
+          </div>
+        </div>
+
+        <!-- 06 & 07. FIFO Queue + Atomic Rollback / Idempotency / Timeout / Stress Testing -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-hourglass-split text-warning me-2"></i>06 · FIFO Approval Waiting Queue</span>
+                <button class="btn btn-sm btn-warning fw-semibold text-dark" onclick="dispatchNextFifoAction()">
+                  <i class="bi bi-play-circle-fill me-1"></i> Dispatch Next (FIFO Head)
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-start">
+                  <thead class="table-light small">
+                    <tr><th>Pos</th><th>Request</th><th>Dept</th><th>Power</th><th>Queue State</th><th>Action</th></tr>
+                  </thead>
+                  <tbody class="small">
+                    ${pendingReqs.length === 0 ? `<tr><td colspan="6" class="text-center py-3 text-muted">FIFO waiting queue is empty.</td></tr>` :
+                      pendingReqs.map((r, i) => `
+                        <tr>
+                          <td><strong>#${i + 1}</strong></td>
+                          <td><code>${r.id}</code></td>
+                          <td>${r.dept}</td>
+                          <td><strong>${r.kw} kW</strong></td>
+                          <td><span class="badge ${i === 0 ? 'bg-primary' : 'bg-secondary-subtle text-dark'}">${i === 0 ? 'First in queue' : 'Waiting'}</span></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-success py-0 px-2" onclick="adminDecide('${r.id}', 'approved')">Approve</button>
+                          </td>
+                        </tr>
+                      `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header"><i class="bi bi-wrench-adjustable-circle text-success me-2"></i>07 &amp; 09 · Transaction Rollback, Idempotency &amp; Stress Tests</div>
+              <div class="card-body text-start">
+                <p class="small text-muted mb-3">Execute real backend OS fault-tolerance and concurrency tests against Python + MySQL:</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="runOsTestEndpoint('/api/os/test_idempotency', {req_id: 'REQ-101'})">
+                    <i class="bi bi-copy me-1"></i> Test Idempotency (Double-Click)
+                  </button>
+                  <button class="btn btn-sm btn-outline-warning text-dark fw-semibold" onclick="runOsTestEndpoint('/api/os/test_rollback', {req_id: 'REQ-101'})">
+                    <i class="bi bi-arrow-repeat me-1"></i> Test Atomic Rollback (Crash)
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="runOsTestEndpoint('/api/os/test_timeout', {})">
+                    <i class="bi bi-clock-history me-1"></i> Test Lock Timeout
+                  </button>
+                  <button class="btn btn-sm btn-dark fw-semibold" onclick="runOsTestEndpoint('/api/os/stress_test', {trials: 100})">
+                    <i class="bi bi-speedometer me-1"></i> Run 100-Thread Stress Test
+                  </button>
+                </div>
+                ${osTestHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gate 3 Defect RCA & Corrective Refinement (Engine 2 OS) -->
+        <div class="card card-custom mb-4">
+          <div class="card-header"><i class="bi bi-bug-fill text-danger me-2"></i>Gate 3 · Observed Defects, Root Cause Analysis &amp; Corrective Refinement (E2)</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Defect ID</th><th>Symptom Observed</th><th>Root Cause</th><th>Corrective Refinement &amp; Retest</th></tr>
+              </thead>
+              <tbody class="small">
+                <tr>
+                  <td><code>DEF-E2-01</code></td>
+                  <td><code>RuntimeError: release unlocked lock</code> on timeout/error</td>
+                  <td><code>finally</code> block called <code>approval_lock.release()</code> even when <code>acquire(timeout=5)</code> returned <code>False</code>.</td>
+                  <td>Added boolean ownership tracking (<code>acquired = approval_lock.acquire(timeout=5)</code>; release only <code>if acquired:</code>). Retested: PASS.</td>
+                </tr>
+                <tr>
+                  <td><code>DEF-E2-02</code></td>
+                  <td>Concurrent 60 kW + 70 kW over-allocated to 130 kW (-30 kW)</td>
+                  <td>Both threads read 100 kW before committing updates without mutual exclusion or row locking.</td>
+                  <td>Added Mutex lock + fixed lock ordering + InnoDB <code>SELECT ... FOR UPDATE</code> + <code>queue.Queue</code> FIFO worker. Retested: 0 over-approvals in 100/1000 trials.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 08. Live Execution & Approval History Logs -->
+        <div class="card card-custom">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-journal-code text-primary me-2"></i>08 · Live OS Execution &amp; Concurrency Logs (approval_logs)</span>
+            <span class="badge bg-light text-dark border">Step-by-step Thread &amp; Lock Trace</span>
+          </div>
+          <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+            <table class="table table-sm table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Time</th><th>Thread</th><th>Request</th><th>Stage</th><th>Execution Operation</th></tr>
+              </thead>
+              <tbody class="small">
+                ${State.executionLogs.length === 0 ? `<tr><td colspan="5" class="text-center py-3 text-muted">No execution events yet.</td></tr>` :
+                  State.executionLogs.map(log => `
+                    <tr>
+                      <td class="text-muted">${escapeHtml(log.time)}</td>
+                      <td><code>${escapeHtml(log.thread_name)}</code></td>
+                      <td><strong>${escapeHtml(log.request_code)}</strong></td>
+                      <td><span class="badge bg-secondary-subtle text-dark">${escapeHtml(log.stage)}</span></td>
+                      <td>${escapeHtml(log.message)}</td>
+                    </tr>
+                  `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadOsPresetAction() {
+      lastSimOutput = null;
+      await fetch("/api/os/preset", { method: "POST" });
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    async function resetBudgetAction(preset) {
+      lastSimOutput = null;
+      await fetch("/api/reset_budget", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preset: Boolean(preset) })
+      });
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    async function submitE2RequestAction() {
+      const dept = document.getElementById("e2Dept").value;
+      const kw = parseInt(document.getElementById("e2Kw").value, 10);
+      const building = document.getElementById("e2Building").value.trim();
+      const reason = document.getElementById("e2Reason").value.trim();
+      if (!kw || kw <= 0 || kw > 100) return alert("Enter Requested Power between 1 and 100 kW.");
+      if (!reason) return alert("Please enter a reason for the request.");
+
+      const res = await fetch("/api/os/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dept, kw, building, reason })
+      });
+      const out = await res.json();
+      if (!out.success) return alert("Error: " + out.error);
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    async function runConcurrentSim(useLock, mode) {
+      const checked = Array.from(document.querySelectorAll(".sim-req-chk:checked")).map(c => c.value);
+      if (checked.length < 2) {
+        return alert("Select at least 2 PENDING requests to simulate concurrent approvals!");
+      }
+      const res = await fetch("/api/os/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ request_ids: checked, use_lock: useLock, mode })
+      });
+      lastSimOutput = await res.json();
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    async function runOsTestEndpoint(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      lastOsTestOutput = await res.json();
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    async function dispatchNextFifoAction() {
+      const res = await fetch("/api/os/dispatch_next", { method: "POST" });
+      const out = await res.json();
+      lastOsTestOutput = { summary: out.msg || out.error || "Dispatched FIFO head request." };
+      await fetchLiveState();
+      renderCurrentView();
+    }
+
+    /* =====================================================================
+       4. ENGINE 3: DBMS — 3NF SCHEMA, TRIGGERS, LIVE SQL & DEFECT RCA
+       ===================================================================== */
+    function renderE3AlgoCard(key) {
+      const a = E3_ALGORITHMS[key] || E3_ALGORITHMS.norm_3nf;
+      return `
+        <div class="card card-custom border-start border-4 border-success mb-4">
+          <div class="card-body text-start">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <span class="badge bg-success-subtle text-success mb-1">DBMS Concept ${a.num} of 6 · ${escapeHtml(a.subsystem)}</span>
+                <h5 class="fw-bold mb-0">${escapeHtml(a.title)}</h5>
+              </div>
+              <div class="d-flex gap-2">
+                <span class="badge bg-primary-subtle text-primary border">${escapeHtml(a.time)}</span>
+                <span class="badge bg-secondary-subtle text-dark border">${escapeHtml(a.space)}</span>
+              </div>
+            </div>
+            <p class="text-muted small mb-2">${escapeHtml(a.desc)}</p>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="p-2 bg-light border rounded small"><strong>Rule / Schema Constraint:</strong><br><code>${escapeHtml(a.formula)}</code></div>
+              </div>
+              <div class="col-md-6">
+                <pre class="code-snippet">${escapeHtml(a.code)}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectE3Algo(key) {
+      selectedE3AlgoKey = key;
+      document.querySelectorAll("#e3Pills .algo-pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-algo") === key);
+      });
+      const el = document.getElementById("e3AlgoCardContainer");
+      if (el) el.innerHTML = renderE3AlgoCard(key);
+    }
+
+    function viewE3() {
+      const joinHtml = lastDbmsJoinRows ? `
+        <div class="mt-3 text-start">
+          <div class="small fw-bold text-success mb-1"><i class="bi bi-check-circle-fill me-1"></i>Executed Query (${escapeHtml(lastDbmsJoinRows.source)}):</div>
+          <pre class="code-snippet mb-2">${escapeHtml(lastDbmsJoinRows.sql)}</pre>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0 small">
+              <thead class="table-light"><tr><th>Request</th><th>Dept</th><th>Meter Code</th><th>kW</th><th>Status</th></tr></thead>
+              <tbody>
+                ${(lastDbmsJoinRows.rows || []).map(r => `<tr><td><code>${escapeHtml(r.request_code)}</code></td><td>${escapeHtml(r.dept_name)}</td><td><code>${escapeHtml(r.meter_code)}</code></td><td><strong>${r.requested_kw} kW</strong></td><td>${statusBadge(r.status)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : "";
+
+      const dbmsTestHtml = lastDbmsOutput ? `
+        <div class="alert alert-success mt-3 mb-0 small text-start">
+          <strong><i class="bi bi-shield-check me-1"></i>DBMS Verification Output:</strong> ${escapeHtml(lastDbmsOutput.summary)}
+          ${lastDbmsOutput.checks ? `<ul class="mb-0 mt-2 ps-3">${lastDbmsOutput.checks.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>` : ""}
+        </div>
+      ` : "";
+
+      return `
+        <div class="card card-custom p-3 mb-4 border-start border-4 border-success">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="text-start">
+              <span class="badge bg-success text-white mb-1">ENGINE E3 – RELATIONAL DATABASE &amp; INTEGRITY</span>
+              <h3 class="section-main-heading mb-1"><i class="bi bi-database-check text-success me-2"></i>DBMS – 3NF Schema, ACID Row Locking &amp; NFR8 Triggers</h3>
+              <p class="text-muted small mb-0">Owner: <strong>Sampathgouda Patil (02FE24BCS042)</strong> · MySQL InnoDB (<code>gridpulse</code>) · Run <code>schema.sql</code> in XAMPP phpMyAdmin.</p>
+            </div>
+            <span class="badge bg-success-subtle text-success px-3 py-2">${State.dbConnected ? "MySQL Connected" : "Engine 3 Mirror Active"}</span>
+          </div>
+        </div>
+
+        <!-- 4 Live DBMS KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">STORAGE ENGINE</span><h3 class="fw-bold mb-0 text-success">InnoDB</h3><small class="text-muted">ACID &amp; Row-Level Locking</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">NORMALIZATION</span><h3 class="fw-bold mb-0 text-primary">3NF (9 Tables)</h3><small class="text-muted">7 Core + Budget + OS Logs</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">AUDIT SECURITY</span><h3 class="fw-bold mb-0 text-dark">NFR8 Triggers</h3><small class="text-muted">SQLSTATE 45000 Append-Only</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">INDEXING</span><h3 class="fw-bold mb-0 text-warning">O(log N)</h3><small class="text-muted">Composite (meter_id, read_at)</small></div></div>
+        </div>
+
+        <!-- Clickable DBMS Concept Deep-Dive Pills -->
+        <div class="mb-2 small fw-bold text-uppercase text-muted text-start">Click any DBMS concept to inspect SQL implementation &amp; invariants:</div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="e3Pills">
+          ${Object.entries(E3_ALGORITHMS).map(([k, a]) => `
+            <span class="algo-pill ${selectedE3AlgoKey === k ? "active" : ""}" data-algo="${k}" onclick="selectE3Algo('${k}')">
+              ${a.num}. ${escapeHtml(a.title)}
+            </span>
+          `).join("")}
+        </div>
+        <div id="e3AlgoCardContainer">${renderE3AlgoCard(selectedE3AlgoKey)}</div>
+
+        <!-- Interactive DBMS Verification & SQL Workbench -->
+        <div class="card card-custom mb-4 border-top border-4 border-success">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+            <span><i class="bi bi-terminal-fill text-success me-2"></i>Interactive DBMS Verification Bench (Live SQL, Constraints &amp; Triggers)</span>
+            <span class="badge bg-light text-dark border">Real Engine 3 &amp; MySQL Checks</span>
+          </div>
+          <div class="card-body text-start">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-success fw-semibold" onclick="runDbmsJoinAction()">
+                <i class="bi bi-table me-1"></i> Run Live 3-Table SQL JOIN Query
+              </button>
+              <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="runDbmsTestAction('/api/dbms/test_triggers')">
+                <i class="bi bi-shield-lock-fill me-1"></i> Test NFR8 Trigger Tamper Block
+              </button>
+              <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="runDbmsTestAction('/api/dbms/test_constraints')">
+                <i class="bi bi-check2-all me-1"></i> Test CHECK, UNIQUE &amp; StateMachine Guards
+              </button>
+            </div>
+            ${dbmsTestHtml}
+            ${joinHtml}
+          </div>
+        </div>
+
+        <!-- Complete 9-Table Schema + Live Rows Snapshot -->
+        <div class="card card-custom mb-4">
+          <div class="card-header">Normalized Relational Tables &amp; Cardinalities (gridpulse Database)</div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>#</th><th>Table</th><th>Primary Key</th><th>Foreign Keys &amp; Cascade</th><th>Constraints &amp; Purpose</th></tr>
+              </thead>
+              <tbody class="small">
+                <tr><td>1</td><td><strong>departments</strong></td><td><code>dept_id</code></td><td>&ndash;</td><td><code>dept_name UNIQUE</code>; stores CSE (386), ECE (300), MECH (350), CIVIL (200) baselines</td></tr>
+                <tr><td>2</td><td><strong>users</strong></td><td><code>user_id</code></td><td><code>dept_id</code> (ON DELETE SET NULL)</td><td><code>email UNIQUE</code>, <code>role ENUM('staff','admin','grid_manager')</code>, <code>password_hash</code></td></tr>
+                <tr><td>3</td><td><strong>meters</strong></td><td><code>meter_id</code></td><td><code>dept_id</code> (ON DELETE CASCADE)</td><td><code>meter_code UNIQUE</code>, <code>building_name</code>, <code>status ENUM('ACTIVE','FAULT','MAINTENANCE')</code></td></tr>
+                <tr><td>4</td><td><strong>readings</strong></td><td><code>reading_id</code></td><td><code>meter_id</code> (ON DELETE CASCADE)</td><td><code>CHECK(units &gt;= 0)</code>, <code>UNIQUE(meter_id, read_at)</code>, <code>INDEX idx_meter_read_at</code></td></tr>
+                <tr><td>5</td><td><strong>alerts</strong></td><td><code>alert_id</code></td><td><code>reading_id</code> (ON DELETE CASCADE)</td><td><code>severity_score</code>, <code>severity_level ENUM('LOW','MEDIUM','HIGH')</code>, mirrors Max-Heap</td></tr>
+                <tr><td>6</td><td><strong>power_requests</strong></td><td><code>request_id</code></td><td><code>dept_id</code>, <code>user_id</code> (CASCADE)</td><td><code>CHECK(0 &lt; requested_kw &lt;= 100)</code>, <code>status ENUM('pending','reserved','approved','rejected','closed')</code></td></tr>
+                <tr><td>7</td><td><strong>approvals</strong></td><td><code>approval_id</code></td><td><code>request_id</code>, <code>admin_id</code> (CASCADE)</td><td><code>budget_before</code>, <code>budget_after</code>; protected by <code>NFR8</code> no-update/no-delete triggers</td></tr>
+                <tr><td>8</td><td><strong>campus_budget</strong></td><td><code>id</code></td><td>&ndash;</td><td><code>CHECK(remaining_kw &gt;= 0)</code>; InnoDB row-level <code>FOR UPDATE</code> lock target (100 kW pool)</td></tr>
+                <tr><td>9</td><td><strong>approval_logs</strong></td><td><code>id</code></td><td>&ndash;</td><td><code>INDEX(request_code)</code>; persists step-by-step E2 Mutex, FIFO queue &amp; commit trace</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Normalization Step by Step & Live State Snapshot -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header">Step-by-Step Normalization (UNF &rarr; 1NF &rarr; 2NF &rarr; 3NF)</div>
+              <div class="card-body text-start small">
+                <p><strong>1. UNF (Unnormalized):</strong> Flat table <code>Request(req_id, dept_name, dept_head, user_name, user_role, kw, admin_name, decision)</code> causes update/insert/delete anomalies when department heads repeat.</p>
+                <p><strong>2. 1NF (Atomic Values):</strong> Eliminated repeating groups; each column holds a single atomic value with a unique Primary Key.</p>
+                <p><strong>3. 2NF (No Partial Dependency):</strong> Moved department attributes depending only on <code>dept_id</code> into <code>departments(dept_id PK, dept_name, dept_head, avg_units)</code>.</p>
+                <p class="mb-2"><strong>4. 3NF (No Transitive Dependency):</strong> Extracted <code>user_role</code> into <code>users</code> and decision metadata into <code>approvals</code> so every non-key attribute depends solely on its primary key.</p>
+                <div class="p-2 bg-success-subtle border border-success-subtle rounded text-success fw-semibold">
+                  Result: All 9 tables comply with 3NF — zero data redundancy and zero modification anomalies.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header">XAMPP phpMyAdmin Verification &amp; Live DB Rows</div>
+              <div class="card-body text-start small">
+                <ol class="ps-3 mb-2">
+                  <li>Start <strong>Apache</strong> &amp; <strong>MySQL</strong> in XAMPP Control Panel.</li>
+                  <li>Open <code>http://localhost/phpmyadmin</code> &rarr; <strong>Import</strong> <code>schema.sql</code> &rarr; inspect <strong>Designer</strong> tab for ER diagram.</li>
+                </ol>
+                <pre class="code-snippet mb-2">START TRANSACTION;
+SELECT remaining_kw FROM campus_budget WHERE id = 1 FOR UPDATE;
+UPDATE campus_budget SET remaining_kw = remaining_kw - 60 WHERE id = 1;
+COMMIT;
+-- Tamper Test (Blocked by trg_approvals_no_update -> SQLSTATE 45000):
+UPDATE approvals SET decision = 'rejected' WHERE approval_id = 1;</pre>
+                <div class="p-2 bg-light border rounded">
+                  <strong>Live Snapshot:</strong> <code>campus_budget</code> remaining = <strong>${State.remainingBudget} kW</strong> | Requests stored = <strong>${State.requests.length}</strong> | Audit rows = <strong>${State.audit.length}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gate 3 Defect RCA (Engine 3 DBMS) -->
+        <div class="card card-custom">
+          <div class="card-header"><i class="bi bi-bug-fill text-danger me-2"></i>Gate 3 · Observed Defects, Root Cause Analysis &amp; Corrective Refinement (E3)</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Defect ID</th><th>Symptom Observed</th><th>Root Cause</th><th>Corrective Refinement &amp; Retest</th></tr>
+              </thead>
+              <tbody class="small">
+                <tr>
+                  <td><code>DEF-E3-01</code></td>
+                  <td>MySQL Error <code>1062 Duplicate entry '101' for key 'request_id'</code> after budget reset re-test</td>
+                  <td><code>approvals.request_id</code> had a <code>UNIQUE</code> constraint, blocking multiple append-only audit entries for reset test requests.</td>
+                  <td>Replaced <code>UNIQUE</code> on <code>approvals.request_id</code> with non-unique <code>INDEX idx_approvals_request(request_id)</code> while keeping NFR8 immutability triggers. Retested: PASS.</td>
+                </tr>
+                <tr>
+                  <td><code>DEF-E3-02</code></td>
+                  <td>Offline MySQL check blocked UI for 2 seconds per request</td>
+                  <td><code>pymysql.connect()</code> waited full 2s TCP timeout on every log call when XAMPP MySQL was stopped.</td>
+                  <td>Added fast 0.2s socket probe &amp; 5s reachability cache in <code>database.py</code> with seamless in-memory state fallback. Retested: &lt;5 ms response.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runDbmsJoinAction() {
+      const res = await fetch("/api/dbms/join_query");
+      lastDbmsJoinRows = await res.json();
+      renderCurrentView();
+    }
+
+    async function runDbmsTestAction(url) {
+      const res = await fetch(url, { method: "POST" });
+      lastDbmsOutput = await res.json();
+      renderCurrentView();
+    }
+
+    /* =====================================================================
+       5. ENGINE 4: WEB TECHNOLOGIES — RBAC, REST PLAYGROUND & DEFECT RCA
+       ===================================================================== */
+    function renderE4AlgoCard(key) {
+      const a = E4_ALGORITHMS[key] || E4_ALGORITHMS.rbac;
+      return `
+        <div class="card card-custom border-start border-4 border-info mb-4">
+          <div class="card-body text-start">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <span class="badge bg-info-subtle text-dark mb-1">Web Tech Concept ${a.num} of 6 · ${escapeHtml(a.subsystem)}</span>
+                <h5 class="fw-bold mb-0">${escapeHtml(a.title)}</h5>
+              </div>
+              <div class="d-flex gap-2">
+                <span class="badge bg-primary-subtle text-primary border">${escapeHtml(a.time)}</span>
+                <span class="badge bg-secondary-subtle text-dark border">${escapeHtml(a.space)}</span>
+              </div>
+            </div>
+            <p class="text-muted small mb-2">${escapeHtml(a.desc)}</p>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="p-2 bg-light border rounded small"><strong>Contract / Guard:</strong><br><code>${escapeHtml(a.formula)}</code></div>
+              </div>
+              <div class="col-md-6">
+                <pre class="code-snippet">${escapeHtml(a.code)}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectE4Algo(key) {
+      selectedE4AlgoKey = key;
+      document.querySelectorAll("#e4Pills .algo-pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-algo") === key);
+      });
+      const el = document.getElementById("e4AlgoCardContainer");
+      if (el) el.innerHTML = renderE4AlgoCard(key);
+    }
+
+    function viewE4() {
+      const webTestHtml = lastWebOutput ? `
+        <div class="alert ${lastWebOutput.authorized === false || lastWebOutput.locked ? 'alert-danger' : 'alert-success'} mt-3 mb-0 small text-start">
+          ${lastWebOutput.status_code !== undefined ? `
+            <div><strong>HTTP ${lastWebOutput.status_code}</strong> &middot; Role: <code>${escapeHtml(lastWebOutput.role)}</code> &middot; Action: <code>${escapeHtml(lastWebOutput.action)}</code></div>
+            <div>${escapeHtml(lastWebOutput.message)}</div>
+          ` : `
+            <div><strong>${escapeHtml(lastWebOutput.summary)}</strong></div>
+            <ul class="mb-0 mt-1 ps-3">${(lastWebOutput.attempts || []).map(a => `<li>Attempt ${a.attempt}: ${escapeHtml(a.message)}</li>`).join("")}</ul>
+          `}
+        </div>
+      ` : "";
+
+      const apiProbeHtml = lastApiProbe ? `
+        <div class="mt-3 text-start">
+          <div class="small fw-bold text-primary mb-1">Response from <code>${escapeHtml(lastApiProbe.endpoint)}</code> · HTTP ${lastApiProbe.status} · ${lastApiProbe.ms} ms</div>
+          <pre class="code-snippet" style="max-height: 220px; overflow-y: auto;">${escapeHtml(JSON.stringify(lastApiProbe.body, null, 2))}</pre>
+        </div>
+      ` : "";
+
+      return `
+        <div class="card card-custom p-3 mb-4 border-start border-4 border-info">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="text-start">
+              <span class="badge bg-info text-dark mb-1">ENGINE E4 – WEB TECHNOLOGIES &amp; INTERFACE DELIVERY</span>
+              <h3 class="section-main-heading mb-1"><i class="bi bi-globe2 text-info me-2"></i>Web Technologies – Flask REST API, RBAC &amp; Live Sync</h3>
+              <p class="text-muted small mb-0">Owner: <strong>Megha A Imagoudanavar (02FE24BCS128)</strong> · Connects UI dashboards with Engines 1–3.</p>
+            </div>
+            <span class="badge bg-info-subtle text-dark px-3 py-2">Flask Threaded · Port 8001</span>
+          </div>
+        </div>
+
+        <!-- 4 Live Web KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">HTTP SERVER</span><h3 class="fw-bold mb-0 text-primary">Flask :8001</h3><small class="text-muted">Multi-Threaded WSGI</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">RBAC SECURITY</span><h3 class="fw-bold mb-0 text-success">3 Roles</h3><small class="text-muted">HTTP 403 Guard Active</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">BRUTE-FORCE</span><h3 class="fw-bold mb-0 text-danger">5-Strike Lock</h3><small class="text-muted">Salted SHA-256 Auth</small></div></div>
+          <div class="col-sm-6 col-xl-3"><div class="stat-card text-start"><span class="small text-muted fw-bold">DELIVERY SLA</span><h3 class="fw-bold mb-0 text-info">&le; 3 sec</h3><small class="text-muted">Live JSON Polling + CORS</small></div></div>
+        </div>
+
+        <!-- Clickable Web Concept Deep-Dive Pills -->
+        <div class="mb-2 small fw-bold text-uppercase text-muted text-start">Click any Web Architecture mechanism to inspect code &amp; security guarantees:</div>
+        <div class="d-flex flex-wrap gap-2 mb-3" id="e4Pills">
+          ${Object.entries(E4_ALGORITHMS).map(([k, a]) => `
+            <span class="algo-pill ${selectedE4AlgoKey === k ? "active" : ""}" data-algo="${k}" onclick="selectE4Algo('${k}')">
+              ${a.num}. ${escapeHtml(a.title)}
+            </span>
+          `).join("")}
+        </div>
+        <div id="e4AlgoCardContainer">${renderE4AlgoCard(selectedE4AlgoKey)}</div>
+
+        <!-- Interactive RBAC & Security Tester + Live REST Playground -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header"><i class="bi bi-shield-exclamation text-danger me-2"></i>Interactive RBAC &amp; Auth Security Simulator</div>
+              <div class="card-body text-start">
+                <div class="row g-2 mb-2">
+                  <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Caller Role</label>
+                    <select class="form-select form-select-sm" id="webTestRole">
+                      <option value="staff">staff (Dept Staff)</option>
+                      <option value="admin">admin (Facilities Admin)</option>
+                      <option value="grid_manager">grid_manager (Grid Manager)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-7">
+                    <label class="form-label small fw-semibold">Target API Action</label>
+                    <select class="form-select form-select-sm" id="webTestAction">
+                      <option value="approve_power_request">approve_power_request (Admin only)</option>
+                      <option value="submit_power_request">submit_power_request (Staff/Admin)</option>
+                      <option value="provide_power">provide_power (Grid Manager only)</option>
+                      <option value="view_audit_log">view_audit_log (Admin/Grid)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <button class="btn btn-sm btn-primary fw-semibold" onclick="runWebRbacAction()">
+                    <i class="bi bi-key-fill me-1"></i> Test RBAC Middleware (200 vs 403)
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="runWebLockoutAction()">
+                    <i class="bi bi-lock-fill me-1"></i> Simulate 5-Strike Lockout
+                  </button>
+                </div>
+                ${webTestHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card card-custom h-100">
+              <div class="card-header"><i class="bi bi-plug-fill text-primary me-2"></i>Live REST API Endpoint Playground</div>
+              <div class="card-body text-start">
+                <p class="small text-muted mb-2">Click any live endpoint to inspect real HTTP status, latency, and JSON response:</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-sm btn-outline-primary" onclick="probeApiEndpoint('/api/status')">GET /api/status</button>
+                  <button class="btn btn-sm btn-outline-success" onclick="probeApiEndpoint('/api/os/budget')">GET /api/os/budget</button>
+                  <button class="btn btn-sm btn-outline-warning text-dark" onclick="probeApiEndpoint('/api/os/queue')">GET /api/os/queue</button>
+                  <button class="btn btn-sm btn-outline-dark" onclick="probeApiEndpoint('/api/dbms/snapshot')">GET /api/dbms/snapshot</button>
+                </div>
+                ${apiProbeHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete REST API Contract Table -->
+        <div class="card card-custom mb-4">
+          <div class="card-header">Cross-Engine REST API Contracts &amp; Role Matrix</div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Method &amp; Route</th><th>Connected Engine</th><th>Authorized Roles</th><th>Purpose</th></tr>
+              </thead>
+              <tbody class="small">
+                <tr><td><code>GET /api/state</code> &middot; <code>GET /api/status</code></td><td>E1 + E2 + E3</td><td>All Stakeholders</td><td>Streams live campus budget, meters, requests, FIFO queue, and execution logs</td></tr>
+                <tr><td><code>POST /api/readings</code></td><td>Engine 1 (DSA) &rarr; E3</td><td>Simulator / Staff</td><td>Validates meter readings, updates rolling window, stores HIGH alerts</td></tr>
+                <tr><td><code>POST /api/os/requests</code></td><td>Engine 2 (OS) &rarr; E3</td><td>Staff, Admin</td><td>Validates kW/justification and inserts PENDING request into MySQL + FIFO</td></tr>
+                <tr><td><code>POST /api/os/simulate</code></td><td>Engine 2 (OS) &rarr; E3</td><td>Admin</td><td>Launches concurrent Python threads or FIFO worker for simultaneous approval testing</td></tr>
+                <tr><td><code>POST /api/approve</code> &middot; <code>/api/os/approve/&lt;id&gt;</code></td><td>Engine 2 + E3</td><td>Facilities Admin</td><td>Executes Mutex + InnoDB <code>FOR UPDATE</code> deduction and audit logging</td></tr>
+                <tr><td><code>POST /api/energize</code></td><td>Engine 3 (DBMS)</td><td>Grid Manager</td><td>Transitions APPROVED request &rarr; CLOSED after physical feeder energization</td></tr>
+                <tr><td><code>GET /api/dbms/*</code> &middot; <code>POST /api/web/*</code></td><td>E3 &amp; E4</td><td>Evaluator / Admin</td><td>Executes live SQL joins, NFR8 trigger tests, RBAC checks, and lockout checks</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Gate 3 Defect RCA (Engine 4 Web) -->
+        <div class="card card-custom">
+          <div class="card-header"><i class="bi bi-bug-fill text-danger me-2"></i>Gate 3 · Observed Defects, Root Cause Analysis &amp; Corrective Refinement (E4)</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 text-start">
+              <thead class="table-light small">
+                <tr><th>Defect ID</th><th>Symptom Observed</th><th>Root Cause</th><th>Corrective Refinement &amp; Retest</th></tr>
+              </thead>
+              <tbody class="small">
+                <tr>
+                  <td><code>DEF-E4-01</code></td>
+                  <td>3-second background polling wiped typed form text in Staff/OS forms</td>
+                  <td><code>fetchLiveState()</code> unconditionally re-rendered <code>innerHTML</code> every 3s even while user focused inside inputs.</td>
+                  <td>Added <code>document.activeElement.tagName</code> guard skipping re-render while focused inside <code>INPUT</code>/<code>SELECT</code>. Retested: PASS.</td>
+                </tr>
+                <tr>
+                  <td><code>DEF-E4-02</code></td>
+                  <td>Unescaped backticks/newlines in JS template strings broke UI rendering</td>
+                  <td>Multiline code samples inside double-quoted JS objects caused syntax errors.</td>
+                  <td>Sanitized JS strings, added HTML escaping helper <code>escapeHtml()</code>, and verified all views via <code>node --check</code>. Retested: PASS.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runWebRbacAction() {
+      const role = document.getElementById("webTestRole").value;
+      const action = document.getElementById("webTestAction").value;
+      const res = await fetch("/api/web/test_rbac", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, action })
+      });
+      lastWebOutput = await res.json();
+      renderCurrentView();
+    }
+
+    async function runWebLockoutAction() {
+      const res = await fetch("/api/web/test_lockout", { method: "POST" });
+      lastWebOutput = await res.json();
+      renderCurrentView();
+    }
+
+    async function probeApiEndpoint(endpoint) {
+      const t0 = performance.now();
+      const res = await fetch(endpoint);
+      const body = await res.json();
+      const ms = Math.round(performance.now() - t0);
+      lastApiProbe = { endpoint, status: res.status, ms, body };
+      renderCurrentView();
+    }
+
+    // Boot UI & Live Sync
+    loadView("overview");
+    fetchLiveState();
+    setInterval(fetchLiveState, 3000);
+  </script>
+</body>
+</html>
